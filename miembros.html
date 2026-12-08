@@ -120,7 +120,7 @@ const toast = t => { const e = $('toast'); e.textContent = t; e.classList.add('o
 const hoy = api.hoyISO();
 const fechaL = (s, o = { day: 'numeric', month: 'short', year: 'numeric' }) => s ? new Date(String(s).length === 10 ? s + 'T12:00' : s).toLocaleDateString('es-CO', o) : '—';
 const num = (v, d = 1) => Number(v).toLocaleString('es-CO', { maximumFractionDigits: d });
-const PRECIOS = { esencial: ['Esencial', 29], impulso: ['Impulso', 49], total: ['Total', 89], duo: ['Dúo', 49], familia: ['Familia', 99] };
+const PRECIOS = { esencial: ['Esencial', 39900], impulso: ['Impulso', 69900], total: ['Total', 129900], duo: ['Dúo', 99900], familia: ['Familia', 179900] };
 
 let S = {}; // estado
 let dia = { cups: 0, meals: [false, false, false, false], ex: false, hb: false, mn: false };
@@ -293,14 +293,14 @@ const renderCuenta = () => {
   const [stT, stP] = ST[s.status] ?? ['Sin plan', 'No encontramos una suscripción con tu correo.'];
   $('cEst').textContent = stP; $('cSt').textContent = stT; $('cSt2').textContent = s.status === 'activa' ? 'Sin saldo pendiente' : '';
   $('cPlan').textContent = s.plan_nombre || PRECIOS[s.plan]?.[0] || '—';
-  $('cPrice').textContent = s.precio ? `${s.moneda || 'USD'} ${num(s.precio, 2)} al mes` : '';
+  $('cPrice').textContent = s.precio ? `$${num(s.precio, 2)} ${s.moneda || 'COP'} al mes` : '';
   $('cRen').textContent = s.status === 'activa' ? fechaL(s.proxima_renovacion) : '—';
   $('mePlan').textContent = s.plan_nombre ? 'Plan ' + s.plan_nombre : '';
-  $('pbox').innerHTML = Object.entries(PRECIOS).map(([k, [n, p]]) => `<a class="opt" ${CFG.PAY[k] ? `href="${esc(CFG.PAY[k])}" target="_blank" rel="noopener"` : 'href="index.html#planes"'} aria-pressed="${k === s.plan}" style="text-decoration:none"><span>${k === s.plan ? 'Tu plan actual' : 'Cambiar a'}</span><b>${n}</b><span>USD ${p} al mes</span></a>`).join('');
+  $('pbox').innerHTML = Object.entries(PRECIOS).map(([k, [n, p]]) => `<a class="opt" ${CFG.PAY[k] ? `href="${esc(CFG.PAY[k])}" target="_blank" rel="noopener"` : 'href="index.html#planes"'} aria-pressed="${k === s.plan}" style="text-decoration:none"><span>${k === s.plan ? 'Tu plan actual' : 'Cambiar a'}</span><b>${n}</b><span>$${num(p)} al mes</span></a>`).join('');
   $('hmLink').href = $('hmLink2').href = CFG.HOTMART_CLIENTE;
   const tb = $('inv'); $('invEmpty').hidden = S.pagos.length > 0;
   const MET = { CREDIT_CARD: 'Tarjeta', PIX: 'Pix', BILLET: 'Boleto', PAYPAL: 'PayPal', DEBIT_CARD: 'Débito', PSE: 'PSE' };
-  tb.innerHTML = S.pagos.map(p => `<tr><td data-l="Fecha">${fechaL(p.fecha)}</td><td data-l="Concepto">${esc(p.plan_nombre || 'Kuerpo')}</td><td data-l="Método">${esc(MET[p.metodo] ?? p.metodo ?? '—')}</td><td data-l="Estado"><span class="pill"${/APPROVED|COMPLETE|SUCCESS/i.test(p.estado) ? '' : ' style="background:#ffe3dc;color:#7a2b14"'}>${/APPROVED|COMPLETE|SUCCESS/i.test(p.estado) ? 'Pagado' : esc(p.estado)}</span></td><td class="n" data-l="Valor">${esc(p.moneda || 'USD')} ${num(p.valor, 2)}</td></tr>`).join('');
+  tb.innerHTML = S.pagos.map(p => `<tr><td data-l="Fecha">${fechaL(p.fecha)}</td><td data-l="Concepto">${esc(p.plan_nombre || 'Kuerpo')}</td><td data-l="Método">${esc(MET[p.metodo] ?? p.metodo ?? '—')}</td><td data-l="Estado"><span class="pill"${/APPROVED|COMPLETE|SUCCESS/i.test(p.estado) ? '' : ' style="background:#ffe3dc;color:#7a2b14"'}>${/APPROVED|COMPLETE|SUCCESS/i.test(p.estado) ? 'Pagado' : esc(p.estado)}</span></td><td class="n" data-l="Valor">$${num(p.valor, 2)} ${esc(p.moneda || 'COP')}</td></tr>`).join('');
 };
 
 const nombre = () => { const n = (S.perfil?.nombre || S.email.split('@')[0]).split(' ')[0]; $('meName').textContent = n; $('avI').textContent = n[0].toUpperCase(); $('hello').textContent = `Hola, ${n}`; };

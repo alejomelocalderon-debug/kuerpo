@@ -48,7 +48,7 @@ Deno.serve(async (req) => {
       <tr><td>Altas (24 h)</td><td><b>${nuevas}</b></td></tr>
       <tr><td>Bajas o atrasos (24 h)</td><td><b>${bajas}</b></td></tr>
       <tr><td>Pagos registrados (24 h)</td><td><b>${(pagos.data ?? []).length}</b></td></tr>
-      <tr><td>Ingreso mensual recurrente aprox.</td><td><b>USD ${ingresosMes.toFixed(0)}</b></td></tr>
+      <tr><td>Ingreso mensual recurrente aprox.</td><td><b>$${ingresosMes.toLocaleString('es-CO', { maximumFractionDigits: 0 })} COP</b></td></tr>
     </table>
     <p>Adjuntos: leads.csv (todos los leads) y clientes.csv (todas las suscripciones). Ábrelos en Excel o Google Sheets.</p></div>`;
 

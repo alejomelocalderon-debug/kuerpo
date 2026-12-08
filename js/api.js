@@ -49,8 +49,8 @@ function demo() {
   const me = () => st.users?.[st.sesion];
   st.users ??= {}; st.leads ??= [];
   const nuevo = (email, nombre) => ({ id: 'demo-' + Date.now(), email, pw: '', profile: { nombre, email }, intakes: [], plans: [], logs: {}, measures: [],
-    sub: { status: 'activa', plan: 'impulso', plan_nombre: 'Impulso', precio: 49, moneda: 'USD', proxima_renovacion: hoyISO(new Date(Date.now() + 30 * 864e5)) },
-    pays: [{ fecha: new Date().toISOString(), plan_nombre: 'Kuerpo Impulso (primer mes)', valor: 29, moneda: 'USD', metodo: 'CREDIT_CARD', estado: 'APPROVED', transaccion: 'HP' + Date.now() }] });
+    sub: { status: 'activa', plan: 'impulso', plan_nombre: 'Impulso', precio: 69900, moneda: 'COP', proxima_renovacion: hoyISO(new Date(Date.now() + 30 * 864e5)) },
+    pays: [{ fecha: new Date().toISOString(), plan_nombre: 'Kuerpo Impulso', valor: 69900, moneda: 'COP', metodo: 'CREDIT_CARD', estado: 'APPROVED', transaccion: 'HP' + Date.now() }] });
   return {
     async session() { const u = me(); return u ? { id: u.id, email: u.email } : null; },
     async canRegister() { return true; },
