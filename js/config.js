@@ -8,11 +8,11 @@ window.KUERPO = {
 
   // 2) Hotmart → Producto → Ofertas/Planes → enlace de pago de cada plan
   PAY: {
-    esencial: '',
-    impulso: '',
-    total: '',
-    duo: '',
-    familia: ''
+    esencial: 'https://pay.hotmart.com/A108860565U?off=nvaimn5c',
+    impulso: 'https://pay.hotmart.com/A108860565U?off=ieo355l1',
+    total: 'https://pay.hotmart.com/A108860565U?off=6n07c7py',
+    duo: 'https://pay.hotmart.com/A108860565U?off=tydzu7fu',
+    familia: 'https://pay.hotmart.com/A108860565U?off=0s0u8qwc'
   },
 
   // 3) Correo de contacto que ve el cliente
