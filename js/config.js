@@ -3,7 +3,7 @@
 // La "anon key" de Supabase es pública por diseño (la seguridad la dan las reglas RLS de la base de datos).
 window.KUERPO = {
   // 1) Supabase → Project Settings → API
-  SUPABASE_URL: '',        // ej. 'https://abcdxyz.supabase.co'
+  SUPABASE_URL: 'https://brdmuqudbmqhwsagnihq.supabase.co',      // ej. 'https://abcdxyz.supabase.co'
   SUPABASE_ANON_KEY: '',   // ej. 'eyJhbGciOi...'
 
   // 2) Hotmart → Producto → Ofertas/Planes → enlace de pago de cada plan
@@ -21,5 +21,5 @@ window.KUERPO = {
   // Portal donde el cliente gestiona su suscripción en Hotmart
   HOTMART_CLIENTE: 'https://consumer.hotmart.com'
 };
-// Sin SUPABASE_URL el sitio funciona en modo demostración (datos guardados solo en este navegador).
-window.KUERPO.DEMO = !window.KUERPO.SUPABASE_URL;
+// Sin URL y clave anon de Supabase el sitio funciona en modo demostración (datos guardados solo en este navegador).
+window.KUERPO.DEMO = !(window.KUERPO.SUPABASE_URL && window.KUERPO.SUPABASE_ANON_KEY);
