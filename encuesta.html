@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kuerpo · Tu entrevista</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="fire" viewBox="0 0 40 50"><path d="M20 2c3 9 14 15 14 29a14 14 0 0 1-28 0c0-7 4-11 7-14 0 5 2 8 5 9-2-9 0-17 2-24z" fill="#ff5226"/><path d="M20 22c2 5 7 8 7 14a7 7 0 0 1-14 0c0-4 3-6 4-8 1 3 2 4 3 4-1-4-1-7 0-10z" fill="#e4ff3a"/></symbol></defs></svg>
+<div class="load" id="load">Cargando…</div>
+<div class="wiz" id="wiz" hidden>
+  <header><a class="logo" href="miembros.html" style="background:var(--dark);padding:8px 12px;border-radius:12px"><i>K</i>KUERPO</a><span class="mini" id="cnt"></span></header>
+  <div class="bar"><i id="barI" style="width:0"></i></div>
+  <form id="f" novalidate>
+
+  <!-- ===== ENTREVISTA INICIAL ===== -->
+  <section class="step" data-s="ini">
+    <h1>Hablemos de ti</h1>
+    <p class="hint">Con esto calculamos tus porciones, tu agua y tu entrenamiento. Toma unos 8 minutos.</p>
+    <div class="q"><b>Sexo biológico (para tus porciones)</b><div class="ops"><label><input type="radio" name="sexo" value="mujer" required>Mujer</label><label><input type="radio" name="sexo" value="hombre">Hombre</label></div></div>
+    <div class="two">
+      <label class="f">Edad<input name="edad" type="number" min="10" max="99" inputmode="numeric" required></label>
+      <label class="f">Estatura (cm)<input name="estatura" type="number" min="120" max="220" inputmode="numeric" required></label>
+      <label class="f">Peso actual (kg)<input name="peso" type="number" step="0.1" min="30" max="250" inputmode="decimal" required></label>
+      <label class="f">Cintura (cm, opcional)<input name="cintura" type="number" min="40" max="200" inputmode="numeric"></label>
+      <label class="f">Ciudad<input name="ciudad" autocomplete="address-level2"></label>
+      <label class="f">WhatsApp (opcional)<input name="telefono" type="tel" autocomplete="tel"></label>
+    </div>
+  </section>
+
+  <section class="step" data-s="ini" hidden>
+    <h1>Tu salud primero</h1>
+    <p class="hint">Preguntas del cuestionario internacional PAR-Q+. Si respondes sí a alguna, necesitamos que tu médico te autorice antes de entrenar.</p>
+    <div class="q"><b>¿Algún médico te ha dicho que tienes una condición del corazón o presión arterial alta?</b><div class="ops"><label><input type="radio" name="parq1" value="no" required>No</label><label><input type="radio" name="parq1" value="si">Sí</label></div></div>
+    <div class="q"><b>¿Sientes dolor en el pecho en reposo, en tu día a día o al hacer ejercicio?</b><div class="ops"><label><input type="radio" name="parq2" value="no" required>No</label><label><input type="radio" name="parq2" value="si">Sí</label></div></div>
+    <div class="q"><b>¿En el último año te has desmayado o perdido el equilibrio por mareo?</b><div class="ops"><label><input type="radio" name="parq3" value="no" required>No</label><label><input type="radio" name="parq3" value="si">Sí</label></div></div>
+    <div class="q"><b>¿Te han diagnosticado otra enfermedad crónica, como diabetes, asma, enfermedad renal o del hígado?</b><div class="ops"><label><input type="radio" name="parq4" value="no" required>No</label><label><input type="radio" name="parq4" value="si">Sí</label></div></div>
+    <div class="q"><b>¿Tomas medicamentos recetados para una enfermedad crónica?</b><div class="ops"><label><input type="radio" name="parq5" value="no" required>No</label><label><input type="radio" name="parq5" value="si">Sí</label></div></div>
+    <div class="q"><b>¿Tienes o tuviste en el último año una lesión de huesos, músculos o articulaciones que pueda empeorar con ejercicio?</b><div class="ops"><label><input type="radio" name="parq6" value="no" required>No</label><label><input type="radio" name="parq6" value="si">Sí</label></div></div>
+    <div class="q"><b>¿Algún médico te ha dicho que solo debes hacer ejercicio con supervisión médica?</b><div class="ops"><label><input type="radio" name="parq7" value="no" required>No</label><label><input type="radio" name="parq7" value="si">Sí</label></div></div>
+    <div class="q"><b>¿Estás en embarazo o lactancia?</b><div class="ops"><label><input type="radio" name="embarazo" value="no" required>No</label><label><input type="radio" name="embarazo" value="si">Sí</label></div></div>
+    <label class="chk" id="avalBox" hidden><input type="checkbox" name="aval" value="si">Mi médico me autorizó por escrito a hacer actividad física y a cambiar mi alimentación. Me comprometo a seguir sus indicaciones por encima de este plan.</label>
+  </section>
+
+  <section class="step" data-s="ini" hidden>
+    <h1>Tu relación con la comida</h1>
+    <p class="hint">No hay respuestas buenas ni malas. Nos ayuda a saber si este programa es lo adecuado para ti en este momento.</p>
+    <div class="q"><b>¿Te provocas el vómito cuando sientes demasiada llenura?</b><div class="ops"><label><input type="radio" name="scoff1" value="no" required>No</label><label><input type="radio" name="scoff1" value="si">Sí</label></div></div>
+    <div class="q"><b>¿Sientes que perdiste el control sobre cuánto comes?</b><div class="ops"><label><input type="radio" name="scoff2" value="no" required>No</label><label><input type="radio" name="scoff2" value="si">Sí</label></div></div>
+    <div class="q"><b>¿Has bajado más de 6 kilos en los últimos 3 meses sin buscarlo?</b><div class="ops"><label><input type="radio" name="scoff3" value="no" required>No</label><label><input type="radio" name="scoff3" value="si">Sí</label></div></div>
+    <div class="q"><b>¿Sientes que tienes exceso de peso aunque otras personas te digan que estás muy delgado o delgada?</b><div class="ops"><label><input type="radio" name="scoff4" value="no" required>No</label><label><input type="radio" name="scoff4" value="si">Sí</label></div></div>
+    <div class="q"><b>¿Dirías que la comida domina tu vida?</b><div class="ops"><label><input type="radio" name="scoff5" value="no" required>No</label><label><input type="radio" name="scoff5" value="si">Sí</label></div></div>
+  </section>
+
+  <section class="step" data-s="ini" hidden>
+    <h1>Tu meta y tu movimiento</h1>
+    <div class="q"><b>¿Cuál es tu meta principal este mes?</b><div class="ops">
+      <label><input type="radio" name="objetivo" value="grasa" required>Bajar grasa</label><label><input type="radio" name="objetivo" value="musculo">Ganar músculo</label>
+      <label><input type="radio" name="objetivo" value="energia">Más energía</label><label><input type="radio" name="objetivo" value="ansiedad">Controlar la ansiedad por comer</label></div></div>
+    <div class="q"><b>¿Qué tan activo es tu día a día?</b><div class="ops">
+      <label><input type="radio" name="actividad" value="sedentaria" required>Casi todo sentado</label><label><input type="radio" name="actividad" value="ligera">Camino o me muevo algo</label><label><input type="radio" name="actividad" value="activa">Trabajo de pie o muy activo</label></div></div>
+    <div class="q"><b>¿Tu experiencia entrenando?</b><div class="ops"><label><input type="radio" name="nivel" value="principiante" required>Empiezo o volví hace poco</label><label><input type="radio" name="nivel" value="intermedio">Entreno hace más de 6 meses</label></div></div>
+    <div class="q"><b>¿Dónde vas a entrenar?</b><div class="ops"><label><input type="radio" name="lugar" value="casa" required>En casa</label><label><input type="radio" name="lugar" value="gym">Gimnasio</label><label><input type="radio" name="lugar" value="parque">Parque</label></div></div>
+    <div class="q"><b>¿Cuántos días por semana puedes entrenar?</b><div class="ops">
+      <label><input type="radio" name="dias" value="2" required>2</label><label><input type="radio" name="dias" value="3">3</label><label><input type="radio" name="dias" value="4">4</label><label><input type="radio" name="dias" value="5">5</label><label><input type="radio" name="dias" value="6">6</label></div></div>
+    <div class="q"><b>¿Cuánto tiempo por sesión?</b><div class="ops"><label><input type="radio" name="minutos" value="20" required>20 min</label><label><input type="radio" name="minutos" value="30">30 min</label><label><input type="radio" name="minutos" value="45">45 min</label><label><input type="radio" name="minutos" value="60">60 min</label></div></div>
+  </section>
+
+  <section class="step" data-s="ini" hidden>
+    <h1>Lo que te gusta comer</h1>
+    <div class="q"><b>¿Cómo comes?</b><div class="ops"><label><input type="radio" name="alimentacion" value="todo" required>Como de todo</label><label><input type="radio" name="alimentacion" value="pescetariana">Sin carne roja ni pollo</label><label><input type="radio" name="alimentacion" value="vegetariana">Vegetariana</label></div></div>
+    <div class="q"><b>¿Qué no comes, por alergia o porque no te gusta?</b><div class="ops">
+      <label><input type="checkbox" name="excluir" value="huevo">Huevo</label><label><input type="checkbox" name="excluir" value="lacteo">Lácteos</label><label><input type="checkbox" name="excluir" value="gluten">Gluten</label>
+      <label><input type="checkbox" name="excluir" value="mani">Maní</label><label><input type="checkbox" name="excluir" value="nueces">Nueces</label><label><input type="checkbox" name="excluir" value="mariscos">Mariscos</label>
+      <label><input type="checkbox" name="excluir" value="pescado">Pescado</label><label><input type="checkbox" name="excluir" value="carne">Carne de res</label><label><input type="checkbox" name="excluir" value="pollo">Pollo</label></div></div>
+    <div class="q"><b>¿Quién cocina en tu casa?</b><div class="ops"><label><input type="radio" name="cocina" value="yo" required>Yo</label><label><input type="radio" name="cocina" value="otra">Otra persona</label><label><input type="radio" name="cocina" value="fuera">Como mucho por fuera</label></div></div>
+    <label class="f">Presupuesto semanal de mercado (opcional)<input name="presupuesto" placeholder="Ej. 180.000 COP"></label>
+  </section>
+
+  <section class="step" data-s="ini" hidden>
+    <h1>Tus hábitos y tu mente</h1>
+    <div class="q"><b>¿Cuántas horas duermes normalmente?</b><div class="ops"><label><input type="radio" name="sueno" value="5" required>5 o menos</label><label><input type="radio" name="sueno" value="6">6</label><label><input type="radio" name="sueno" value="7">7</label><label><input type="radio" name="sueno" value="8">8 o más</label></div></div>
+    <div class="q"><b>¿Qué tanto estrés sientes estos días? (1 poco, 5 mucho)</b><div class="ops"><label><input type="radio" name="estres" value="1" required>1</label><label><input type="radio" name="estres" value="2">2</label><label><input type="radio" name="estres" value="3">3</label><label><input type="radio" name="estres" value="4">4</label><label><input type="radio" name="estres" value="5">5</label></div></div>
+    <label class="f">Algo que ya haces todos los días sin falta<input name="ancla" placeholder="Ej. tomarme el café, cepillarme los dientes"></label>
+    <label class="f">Un hábito que quieras construir (opcional)<input name="habito_propio" placeholder="Ej. leer 10 páginas, estirar"></label>
+    <label class="f">¿Por qué quieres hacer esto ahora? (opcional)<textarea name="motivo"></textarea></label>
+  </section>
+
+  <!-- ===== CHECK-IN MENSUAL ===== -->
+  <section class="step" data-s="mes" hidden>
+    <h1>Tu check-in del mes</h1>
+    <p class="hint">Con esto ajustamos tu plan del próximo mes. Toma 3 minutos.</p>
+    <div class="two">
+      <label class="f">Peso de hoy (kg)<input name="peso" type="number" step="0.1" min="30" max="250" inputmode="decimal" required></label>
+      <label class="f">Cintura (cm, opcional)<input name="cintura" type="number" min="40" max="200" inputmode="numeric"></label>
+    </div>
+    <div class="q"><b>¿Qué tanto pudiste seguir el plan?</b><div class="ops"><label><input type="radio" name="constancia" value="90" required>Casi todo</label><label><input type="radio" name="constancia" value="70">La mayor parte</label><label><input type="radio" name="constancia" value="45">La mitad</label><label><input type="radio" name="constancia" value="20">Poco</label></div></div>
+    <div class="q"><b>¿Qué fue lo más difícil?</b><div class="ops"><label><input type="radio" name="dificil" value="tiempo" required>El tiempo</label><label><input type="radio" name="dificil" value="hambre">El hambre o los antojos</label><label><input type="radio" name="dificil" value="motivacion">La motivación</label><label><input type="radio" name="dificil" value="ninguno">Nada en especial</label></div></div>
+    <div class="q"><b>¿Cambió algo de tu salud este mes (diagnóstico, lesión, embarazo, medicamento)?</b><div class="ops"><label><input type="radio" name="salud" value="no" required>No</label><label><input type="radio" name="salud" value="si">Sí</label></div></div>
+    <div class="q"><b>¿Quieres cambiar tu meta?</b><div class="ops"><label><input type="radio" name="objetivo" value="" checked>Sigo igual</label><label><input type="radio" name="objetivo" value="grasa">Bajar grasa</label><label><input type="radio" name="objetivo" value="musculo">Ganar músculo</label><label><input type="radio" name="objetivo" value="energia">Más energía</label><label><input type="radio" name="objetivo" value="ansiedad">Ansiedad por comer</label></div></div>
+    <div class="q"><b>¿Días de entrenamiento el próximo mes?</b><div class="ops"><label><input type="radio" name="dias" value="" checked>Igual</label><label><input type="radio" name="dias" value="2">2</label><label><input type="radio" name="dias" value="3">3</label><label><input type="radio" name="dias" value="4">4</label><label><input type="radio" name="dias" value="5">5</label></div></div>
+    <label class="f">¿Algo más que debamos saber?<textarea name="comentario"></textarea></label>
+  </section>
+
+  <!-- ===== RESULTADO ===== -->
+  <section class="step" data-s="fin" hidden id="fin"></section>
+  </form>
+</div>
+<nav class="nav" id="nav" hidden><button class="btn ghost" type="button" id="atras">Atrás</button><button class="btn" type="button" id="sig">Siguiente</button></nav>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/plan.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const api = window.KAPI, P = window.KPLAN, f = $('f');
+const tipo = new URLSearchParams(location.search).get('tipo') === 'mensual' ? 'mensual' : 'inicial';
+let pasos = [], i = 0;
+
+const datos = () => {
+  const o = {};
+  for (const el of f.elements) {
+    if (!el.name || el.disabled) continue;
+    if (el.type === 'checkbox') { if (el.name === 'excluir') { o.excluir ??= []; if (el.checked) o.excluir.push(el.value); } else if (el.checked) o[el.name] = el.value; }
+    else if (el.type === 'radio') { if (el.checked) o[el.name] = el.value; }
+    else if (el.value.trim()) o[el.name] = el.type === 'number' ? +el.value : el.value.trim();
+  }
+  return o;
+};
+
+const valido = sec => {
+  const faltan = [];
+  const vistos = new Set();
+  for (const el of sec.querySelectorAll('[required]')) {
+    if (el.type === 'radio') { if (vistos.has(el.name)) continue; vistos.add(el.name); if (!sec.querySelector(`input[name="${el.name}"]:checked`)) faltan.push(el.closest('.q')); }
+    else if (!el.checkValidity() || !el.value) faltan.push(el.closest('label'));
+  }
+  sec.querySelectorAll('.err').forEach(e => e.remove());
+  if (faltan.length) {
+    const e = document.createElement('p'); e.className = 'err'; e.textContent = 'Te falta responder lo que está marcado.';
+    sec.append(e); faltan.forEach(x => x && (x.style.outline = '2px solid var(--flame)', x.style.borderRadius = '12px'));
+    faltan[0]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return false;
+  }
+  return true;
+};
+f.addEventListener('change', e => {
+  const x = e.target.closest('.q,label'); if (x) x.style.outline = '';
+  if (/^parq/.test(e.target.name)) $('avalBox').hidden = !f.querySelector('input[name^="parq"][value="si"]:checked');
+});
+
+const pinta = () => {
+  pasos.forEach((s, k) => s.hidden = k !== i);
+  $('barI').style.width = Math.round((i + 1) / (pasos.length + 1) * 100) + '%';
+  $('cnt').textContent = `Paso ${i + 1} de ${pasos.length}`;
+  $('atras').style.visibility = i ? 'visible' : 'hidden';
+  $('sig').textContent = i === pasos.length - 1 ? 'Crear mi plan' : 'Siguiente';
+  scrollTo(0, 0);
+};
+$('atras').addEventListener('click', () => { if (i) { i--; pinta(); } });
+$('sig').addEventListener('click', async () => {
+  if (!valido(pasos[i])) return;
+  if (i < pasos.length - 1) { i++; return pinta(); }
+  $('sig').disabled = true; $('sig').textContent = 'Creando tu plan…';
+  try { await terminar(); } catch (x) { alertErr(x); }
+});
+const alertErr = x => { $('sig').disabled = false; $('sig').textContent = 'Intentar de nuevo'; const e = document.createElement('p'); e.className = 'err'; e.textContent = 'No pudimos guardar: ' + (x.message || x); pasos[i].append(e); };
+
+const AYUDA = `<p>Si estás pasando por un momento difícil con la comida o con tu ánimo, busca apoyo: en Colombia puedes llamar a la Línea 192, opción 4, o a la Línea 106 en Bogotá.</p>`;
+
+async function terminar() {
+  const ses = await api.session();
+  const fin = $('fin');
+  if (tipo === 'inicial') {
+    const r = datos();
+    const rg = P.riesgo(r);
+    await api.saveIntake('inicial', r, rg.bloquea);
+    await api.saveProfile({ ciudad: r.ciudad ?? null, telefono: r.telefono ?? null, autoriza_datos: true, autoriza_fecha: new Date().toISOString() });
+    if (r.peso) await api.saveMeasure(api.hoyISO(), r.peso, r.cintura ?? null);
+    if (rg.bloquea) return bloqueo(rg);
+    const plan = P.generar(r, { email: ses?.email });
+    await api.savePlan(plan.mes, plan);
+    return listo(plan);
+  }
+  const ch = datos();
+  const ini = await api.intake('inicial');
+  if (ch.salud === 'si') { await api.saveIntake('mensual', ch, true); return bloqueo({ motivos: ['un cambio en tu salud'], aval: true }); }
+  await api.saveIntake('mensual', ch, false);
+  await api.saveMeasure(api.hoyISO(), ch.peso, ch.cintura ?? null);
+  const cambios = {}; if (ch.objetivo) cambios.objetivo = ch.objetivo; if (ch.dias) cambios.dias = +ch.dias;
+  const prev = await api.plan();
+  const sig = new Date(); sig.setDate(sig.getDate() + 7);
+  const mes = sig.toISOString().slice(0, 7);
+  const { plan } = P.siguiente(ini?.respuestas ?? {}, { ...ch, cambios }, { email: ses?.email, mes, progreso: prev?.datos?.progreso ?? 0 });
+  plan.progreso = (prev?.datos?.progreso ?? 0) + (+ch.constancia >= 70 ? 1 : 0);
+  await api.savePlan(mes, plan);
+  listo(plan);
+}
+
+function listo(plan) {
+  pasos.forEach(s => s.hidden = true); $('nav').hidden = true; $('barI').style.width = '100%'; $('cnt').textContent = '';
+  const fin = $('fin'); fin.hidden = false;
+  fin.innerHTML = `<span class="chip">Plan listo</span><h1>Tu plan de ${new Date(plan.mes + '-15').toLocaleDateString('es-CO', { month: 'long' })} está listo</h1>
+    <p>Meta del mes: <b>${plan.meta}</b>. Entrenas ${plan.entreno.dias} días por semana, tomas ${plan.agua} vasos de agua al día y cada semana sumas un hábito nuevo.</p>
+    <p class="hint">${plan.identidad}</p>
+    <a class="btn" href="miembros.html">Ir a mi panel</a>`;
+}
+
+function bloqueo(rg) {
+  pasos.forEach(s => s.hidden = true); $('nav').hidden = true;
+  const fin = $('fin'); fin.hidden = false;
+  const soloAval = !rg.motivos?.length && rg.aval;
+  fin.innerHTML = `<span class="chip" style="background:var(--flame);color:#fff">Tu salud va primero</span><h1>${soloAval ? 'Necesitamos el aval de tu médico' : 'Este programa no es lo indicado ahora'}</h1>
+    ${soloAval ? '<p>Por tus respuestas, antes de empezar a entrenar necesitas la autorización de tu médico. Cuando la tengas, vuelve a hacer la entrevista y marca la casilla de autorización.</p><a class="btn" href="encuesta.html">Volver a la entrevista</a>'
+    : `<p>Por lo que nos contaste (${rg.motivos.join(', ')}), lo más seguro es que te acompañe directamente un profesional de la salud. No queremos cobrarte por algo que no es para ti.</p><p>Si pagaste hace menos de 7 días, pide el reembolso completo en Hotmart desde el correo de tu compra o escríbenos a ${window.KUERPO.CONTACTO}.</p>${AYUDA}`}
+    <p><a href="miembros.html">Ir a mi cuenta</a></p>`;
+}
+
+(async () => {
+  if (!(await api.session())) { location.href = 'registro.html#entrar'; return; }
+  pasos = [...document.querySelectorAll(`section[data-s="${tipo === 'mensual' ? 'mes' : 'ini'}"]`)];
+  document.querySelectorAll(`section[data-s="${tipo === 'mensual' ? 'ini' : 'mes'}"]`).forEach(s => s.querySelectorAll('input,textarea').forEach(x => x.disabled = true));
+  $('load').hidden = true; $('wiz').hidden = false; $('nav').hidden = false;
+  pinta();
+})();
+}
+</script>
+</body>
+</html>

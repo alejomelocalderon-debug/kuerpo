@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kuerpo · Mi panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="fire" viewBox="0 0 40 50"><path d="M20 2c3 9 14 15 14 29a14 14 0 0 1-28 0c0-7 4-11 7-14 0 5 2 8 5 9-2-9 0-17 2-24z" fill="#ff5226"/><path d="M20 22c2 5 7 8 7 14a7 7 0 0 1-14 0c0-4 3-6 4-8 1 3 2 4 3 4-1-4-1-7 0-10z" fill="#e4ff3a"/></symbol></defs></svg>
+<div class="load" id="load">Cargando tu panel…</div>
+<div class="app" id="app" hidden>
+  <aside class="side">
+    <a class="logo" href="index.html"><i>K</i>KUERPO</a>
+    <nav class="tabs" role="tablist" id="tabs">
+      <button role="tab" data-t="hoy" aria-selected="true"><svg viewBox="0 0 40 50"><use href="#fire"/></svg>Mi día</button>
+      <button role="tab" data-t="plan" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Mi plan</button>
+      <button role="tab" data-t="prog" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18M5 16l5-5 4 3 6-7"/></svg>Mi crecimiento</button>
+      <button role="tab" data-t="datos" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Mis datos</button>
+      <button role="tab" data-t="cuenta" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg>Estado de cuenta</button>
+      <button role="tab" data-t="fact" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Facturación</button>
+    </nav>
+    <div class="me"><span class="av" id="avI">K</span><div><b id="meName"></b><br><span style="color:#a9c2b3" id="mePlan"></span></div><button id="out">Salir</button></div>
+  </aside>
+  <main>
+    <div class="note bad" id="inactiva" hidden style="margin-bottom:16px"></div>
+
+    <section data-p="hoy">
+      <div class="head"><div><h1 id="hello"></h1><p id="today"></p></div><span class="streak"><svg><use href="#fire"/></svg><b id="st">0</b>&nbsp;días de racha</span></div>
+      <div class="note" id="checkin" hidden style="margin-bottom:16px">Es momento de tu check-in del mes: 3 minutos para que tu próximo plan llegue ajustado. <a href="encuesta.html?tipo=mensual"><b>Hacer mi check-in</b></a></div>
+      <div class="grid g2">
+        <div class="card">
+          <div class="row"><h4>Agua <small id="cupN"></small></h4><div class="cups" id="cups"></div></div>
+          <div class="row"><h4>Comidas con plato modelo <small id="mealN"></small></h4><div class="meals" id="meals"></div></div>
+          <div class="row"><h4>Retos del día</h4><div class="grid" style="gap:8px" id="togs"></div></div>
+        </div>
+        <div class="grid">
+          <div class="card ring"><svg viewBox="0 0 170 170" id="ringSvg"></svg><div><b id="pct">0 %</b><span>de tu día cumplido</span></div></div>
+          <div class="card dk"><h3>Tu frase del mes</h3><p style="font-size:18px;margin:0" id="ident"></p></div>
+          <div class="card"><h3>Registra tu peso</h3><form id="wf" style="display:flex;gap:10px" novalidate><input id="wIn" type="number" step="0.1" min="30" max="250" inputmode="decimal" placeholder="kg" aria-label="Peso de hoy en kg"><button class="btn" type="submit">Guardar</button></form><p class="mini" style="margin-top:8px">Una vez por semana, en ayunas, es suficiente.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section data-p="plan" hidden>
+      <div class="head"><div><h1 id="pTit"></h1><p id="pSub"></p></div><button class="btn ln" id="pdf">Descargar PDF del plan</button></div>
+      <div class="card hero"><img id="pImg" src="img/correr.jpg" alt=""><div class="tx"><span class="chip">Tu meta</span><h2 id="pMeta"></h2><p id="pTxt"></p>
+        <h3 style="margin-top:14px">Tus porciones en cada comida principal</h3><div class="porc" id="porc"></div><p class="mini" style="margin-top:8px">Medidas con tu mano: palma = proteína, puño = carbohidrato o verdura, pulgar = grasa.</p></div></div>
+      <div class="grid g2" style="margin-top:16px">
+        <div class="card"><h3>Recetas de la semana</h3><div class="week" id="days"></div><div id="dishes" style="margin-top:10px"></div></div>
+        <div class="card"><h3>Tu entrenamiento</h3><p class="hint" id="eDias"></p><div id="ses"></div><p class="hint" style="margin-top:10px" id="eExtra"></p><ul class="list" id="sem" style="margin-top:10px"></ul></div>
+      </div>
+      <div class="grid g2" style="margin-top:16px">
+        <div class="card"><h3>Un hábito nuevo cada semana</h3><ul class="list" id="hab"></ul></div>
+        <div class="card"><h3>Bienestar mental</h3><ul class="list" id="men"></ul></div>
+      </div>
+      <p class="mini" style="margin-top:16px">Kuerpo es acompañamiento educativo en hábitos, alimentación y ejercicio. No es una dieta médica ni reemplaza la atención de un profesional de la salud. Si sientes dolor, mareo o malestar, detente y consulta.</p>
+    </section>
+
+    <section data-p="prog" hidden>
+      <div class="head"><div><h1>Mi crecimiento</h1><p id="desde"></p></div></div>
+      <div class="grid g4" id="kpis"></div>
+      <div class="grid g2" style="margin-top:16px">
+        <div class="card"><h3>Peso (kg)</h3><div class="fig" id="wfig"><svg id="wsvg"></svg></div><p class="hint" id="wEmpty" hidden>Registra tu peso en «Mi día» para ver tu gráfica.</p></div>
+        <div class="card"><h3 id="heatT">Tu constancia este mes</h3><div class="heat" id="heat"></div><p class="hint" style="margin-top:10px">Más intenso = más retos cumplidos ese día.</p></div>
+      </div>
+      <div class="card" style="margin-top:16px"><h3>Cumplimiento por pilar este mes</h3><div class="bars" id="bars"></div></div>
+    </section>
+
+    <section data-p="datos" hidden>
+      <div class="head"><div><h1>Mis datos</h1><p>Lo que cambies aquí se usa para tu próximo plan.</p></div></div>
+      <div class="card">
+        <form class="data" id="df" novalidate>
+          <label class="f">Nombre<input id="d-nombre" autocomplete="name"></label>
+          <label class="f">Correo<input id="d-correo" type="email" disabled></label>
+          <label class="f">Ciudad<input id="d-ciudad"></label>
+          <label class="f">WhatsApp<input id="d-tel" type="tel"></label>
+          <div class="full" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="btn" type="submit">Guardar cambios</button><span class="ok" id="dok" aria-live="polite"></span></div>
+        </form>
+      </div>
+      <div class="grid g2" style="margin-top:16px">
+        <div class="card"><h3>Tu entrevista</h3><p class="hint" id="entInfo"></p><a class="btn ghost" href="encuesta.html">Rehacer mi entrevista</a></div>
+        <div class="card"><h3>Contraseña y privacidad</h3><p class="hint">Tus datos de salud se usan solo para tu plan, con tu autorización (Ley 1581 de 2012). Para borrar tu cuenta escríbenos a <span class="contacto"></span>.</p><button class="linkbtn" id="chpw">Cambiar mi contraseña</button></div>
+      </div>
+    </section>
+
+    <section data-p="cuenta" hidden>
+      <div class="head"><div><h1>Estado de cuenta</h1><p id="cEst"></p></div></div>
+      <div class="grid g3">
+        <div class="card dk kpi"><span>Plan actual</span><b id="cPlan"></b><small style="color:var(--lime)" id="cPrice"></small></div>
+        <div class="card kpi"><span>Próxima renovación</span><b id="cRen"></b><small>Cobro automático en Hotmart</small></div>
+        <div class="card kpi"><span>Estado</span><b id="cSt"></b><small id="cSt2"></small></div>
+      </div>
+      <div class="card" style="margin-top:16px"><h3>Cambiar de plan</h3><p class="hint">Elige el nuevo plan y completa el pago en Hotmart. Después cancela el anterior desde Hotmart para no tener dos cobros.</p><div class="planbox" id="pbox"></div></div>
+      <div class="card" style="margin-top:16px"><h3>Pausar o cancelar</h3><p class="hint">Tu suscripción está en Hotmart. Desde ahí cancelas cuando quieras, sin permanencia, y conservas el acceso hasta el final del periodo pagado.</p><a class="btn ghost" id="hmLink" target="_blank" rel="noopener">Gestionar en Hotmart</a></div>
+    </section>
+
+    <section data-p="fact" hidden>
+      <div class="head"><div><h1>Facturación</h1><p>Tus pagos registrados.</p></div></div>
+      <div class="card"><div class="scroll"><table class="stack"><thead><tr><th>Fecha</th><th>Concepto</th><th>Método</th><th>Estado</th><th style="text-align:right">Valor</th></tr></thead><tbody id="inv"></tbody></table></div><p class="hint" id="invEmpty" hidden>Aún no hay pagos registrados.</p></div>
+      <div class="card" style="margin-top:16px"><h3>Comprobantes y tarjeta</h3><p class="hint">Hotmart te envía el comprobante de cada cobro al correo de tu compra. Para descargar facturas o cambiar la tarjeta, entra a Hotmart.</p><a class="btn ghost" id="hmLink2" target="_blank" rel="noopener">Ir a Hotmart</a></div>
+    </section>
+    <p class="sample" id="demoNote" hidden>Modo demostración: el sitio aún no está conectado a la base de datos y todo se guarda solo en este navegador.</p>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/plan.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const api = window.KAPI, P = window.KPLAN, CFG = window.KUERPO;
+const toast = t => { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2600); };
+const hoy = api.hoyISO();
+const fechaL = (s, o = { day: 'numeric', month: 'short', year: 'numeric' }) => s ? new Date(String(s).length === 10 ? s + 'T12:00' : s).toLocaleDateString('es-CO', o) : '—';
+const num = (v, d = 1) => Number(v).toLocaleString('es-CO', { maximumFractionDigits: d });
+const PRECIOS = { esencial: ['Esencial', 29], impulso: ['Impulso', 49], total: ['Total', 89], duo: ['Dúo', 49], familia: ['Familia', 99] };
+
+let S = {}; // estado
+let dia = { cups: 0, meals: [false, false, false, false], ex: false, hb: false, mn: false };
+
+// ---------- navegación ----------
+const show = t => {
+  if (!document.querySelector(`section[data-p="${t}"]`)) t = 'hoy';
+  if (S.inactiva && !['cuenta', 'fact', 'datos'].includes(t)) t = 'cuenta';
+  for (const b of $('tabs').children) b.setAttribute('aria-selected', b.dataset.t === t);
+  document.querySelectorAll('section[data-p]').forEach(s => s.hidden = s.dataset.p !== t);
+  if (t === 'prog') drawW();
+  if (location.hash.slice(1) !== t) history.replaceState(null, '', '#' + t);
+};
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { show(b.dataset.t); scrollTo(0, 0); } });
+$('out').addEventListener('click', async () => { await api.signOut(); location.href = 'registro.html#entrar'; });
+
+// ---------- Mi día ----------
+const semanaDelMes = () => Math.min(3, Math.floor((new Date().getDate() - 1) / 7));
+const puntaje = d => {
+  const a = Math.min(1, d.cups / (S.plan.agua || 8)), m = d.meals.filter(Boolean).length / 4;
+  return Math.round(a * 25 + m * 25 + (d.ex ? 20 : 0) + (d.hb ? 15 : 0) + (d.mn ? 15 : 0));
+};
+const racha = () => {
+  const ok = new Set(S.logs.filter(l => l.puntaje >= 60).map(l => l.dia));
+  let n = 0, d = new Date();
+  if (!ok.has(api.hoyISO(d))) d.setDate(d.getDate() - 1);
+  while (ok.has(api.hoyISO(d))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+};
+let guardarT;
+const guardarDia = () => {
+  const p = puntaje(dia);
+  const l = S.logs.find(x => x.dia === hoy);
+  if (l) { l.datos = { ...dia }; l.puntaje = p; } else S.logs.push({ dia: hoy, datos: { ...dia }, puntaje: p });
+  clearTimeout(guardarT); guardarT = setTimeout(() => api.saveLog(hoy, dia, p).catch(() => toast('No se pudo guardar. Revisa tu conexión.')), 500);
+};
+const cupSVG = on => `<svg viewBox="0 0 40 48"><path d="M6 4h28l-4 40H10z" fill="${on ? '#3fa9ff' : 'none'}" stroke="${on ? '#3fa9ff' : 'currentColor'}" stroke-width="2.5" opacity="${on ? 1 : .35}"/></svg>`;
+const renderHoy = () => {
+  const pl = S.plan, w = semanaDelMes();
+  $('cups').innerHTML = Array.from({ length: pl.agua }, (_, k) => `<button class="cup" data-i="${k}" aria-label="Vaso ${k + 1}" aria-pressed="${k < dia.cups}">${cupSVG(k < dia.cups)}</button>`).join('');
+  $('cupN').textContent = `${dia.cups} de ${pl.agua} vasos`;
+  const M = ['Desayuno', 'Almuerzo', 'Cena', 'Snack'];
+  $('meals').innerHTML = M.map((m, k) => `<button class="meal" data-i="${k}" aria-pressed="${!!dia.meals[k]}">${m}</button>`).join('');
+  $('mealN').textContent = `${dia.meals.filter(Boolean).length} de 4`;
+  const wd = new Date().getDay(), idx = pl.entreno.diasSemana.indexOf(wd);
+  const ses = idx >= 0 ? pl.entreno.sesiones[idx % pl.entreno.sesiones.length] : null;
+  const hb = pl.habitos[w], mn = pl.mente[w];
+  const T = [
+    ['ex', ses ? `Entrenamiento: ${ses.nombre}, ${pl.entreno.minutos} min` : 'Descanso activo: caminata de 20 min', ses ? ses.ejercicios.map(e => e.n).slice(0, 2).join(', ') + '…' : 'Moverte también cuenta'],
+    ['hb', `Hábito: ${hb.n}`, `Versión de 2 min: ${hb.m}`],
+    ['mn', `Mente: ${mn.n}`, `${mn.min} minutos`]
+  ];
+  $('togs').innerHTML = T.map(([k, a, b]) => `<button class="tog" data-k="${k}" aria-pressed="${!!dia[k]}">${esc(a)} <i>${esc(b)}</i></button>`).join('');
+  const p = puntaje(dia);
+  $('pct').textContent = p + ' %';
+  const r = 70, c = 2 * Math.PI * r;
+  $('ringSvg').innerHTML = `<circle cx="85" cy="85" r="${r}" fill="none" stroke="var(--line)" stroke-width="16"/><circle cx="85" cy="85" r="${r}" fill="none" stroke="var(--flame)" stroke-width="16" stroke-linecap="round" stroke-dasharray="${c * p / 100} ${c}" transform="rotate(-90 85 85)"/>`;
+  $('st').textContent = racha();
+};
+$('cups').addEventListener('click', e => { const b = e.target.closest('.cup'); if (!b) return; const k = +b.dataset.i; dia.cups = dia.cups === k + 1 ? k : k + 1; guardarDia(); renderHoy(); });
+$('meals').addEventListener('click', e => { const b = e.target.closest('.meal'); if (!b) return; dia.meals[+b.dataset.i] = !dia.meals[+b.dataset.i]; guardarDia(); renderHoy(); });
+$('togs').addEventListener('click', e => { const b = e.target.closest('.tog'); if (!b) return; const k = b.dataset.k; dia[k] = !dia[k]; guardarDia(); renderHoy(); if (dia[k] && puntaje(dia) >= 60) toast('¡Racha protegida por hoy! 🔥'); });
+$('wf').addEventListener('submit', async e => {
+  e.preventDefault(); const v = +$('wIn').value;
+  if (!(v >= 30 && v <= 250)) return toast('Escribe tu peso en kilos.');
+  try { await api.saveMeasure(hoy, v, null); S.meas = S.meas.filter(m => m.dia !== hoy).concat({ dia: hoy, peso: v }); $('wIn').value = ''; toast('Peso guardado'); renderProg(); } catch (x) { toast('No se pudo guardar.'); }
+});
+
+// ---------- Mi plan ----------
+const IMGOBJ = { grasa: 'correr', musculo: 'mancuernas', energia: 'yoga', ansiedad: 'mujer-sonrie' };
+let diaSel = 0;
+const renderPlan = () => {
+  const pl = S.plan, mesN = fechaL(pl.mes + '-15', { month: 'long' });
+  $('pTit').textContent = `Mi plan de ${mesN}`;
+  $('pSub').textContent = `Semana ${semanaDelMes() + 1} de 4 · ${pl.entreno.dias} días de entrenamiento · ${pl.agua} vasos de agua al día`;
+  $('pImg').src = `img/${IMGOBJ[pl.objetivo] ?? 'correr'}.jpg`;
+  $('pMeta').textContent = pl.meta[0].toUpperCase() + pl.meta.slice(1);
+  $('pTxt').textContent = pl.identidad;
+  const po = pl.porciones;
+  $('porc').innerHTML = [['proteina', 'palmas de proteína'], ['carbohidrato', 'puños de carbohidrato'], ['verdura', 'puños de verdura'], ['grasa', 'pulgares de grasa']].map(([k, t]) => `<div><b>${num(po[k])}</b><span>${t}</span></div>`).join('');
+  const base = Math.min(21, semanaDelMes() * 7);
+  const DN = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+  $('days').innerHTML = DN.map((d, k) => `<button data-d="${k}" aria-pressed="${k === diaSel}" aria-label="Día ${base + k + 1}">${d}</button>`).join('');
+  const c = pl.comidas[base + diaSel];
+  $('dishes').innerHTML = [['desayuno', 'Desayuno'], ['almuerzo', 'Almuerzo'], ['cena', 'Cena'], ['snack', 'Snack']].map(([k, t]) => {
+    const r = P.R[c[k]];
+    return `<details class="dish" style="display:block"><summary style="display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;cursor:pointer;list-style:none"><img src="img/${r.img}.jpg" alt="" loading="lazy"><div><b>${t}</b>${esc(r.n)}<br><span>Toca para ver ingredientes</span></div></summary><p class="mini" style="margin:10px 0 0"><b>Ingredientes:</b> ${esc(r.i)}${r.p ? `<br><b>Preparación:</b> ${esc(r.p)}` : ''}</p></details>`;
+  }).join('');
+  const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+  $('eDias').textContent = `Entrenas ${pl.entreno.diasSemana.map(d => DIAS[d]).join(', ')} · ${pl.entreno.minutos} minutos por sesión · ${{ casa: 'en casa', gym: 'en el gimnasio', parque: 'en el parque' }[pl.entreno.lugar]}`;
+  $('ses').innerHTML = pl.entreno.sesiones.filter((s, k, a) => a.findIndex(x => x.clave === s.clave) === k).map(s => `<h4 style="margin:14px 0 4px">${esc(s.nombre)}</h4>` + s.ejercicios.map(e => `<div class="ex"><div>${esc(e.n)}<br><a class="ref" href="https://www.youtube.com/results?search_query=${encodeURIComponent(e.n + ' técnica correcta')}" target="_blank" rel="noopener">Ver técnica en video ↗</a></div><span>${e.series} × ${esc(e.reps)}<br>descanso ${esc(e.desc)}</span></div>`).join('')).join('');
+  $('eExtra').textContent = pl.entreno.extra;
+  $('sem').innerHTML = pl.entreno.semanas.map((s, k) => `<li${k === semanaDelMes() ? ' style="border-color:var(--flame)"' : ''}>${esc(s)}</li>`).join('');
+  $('hab').innerHTML = pl.habitos.map((h, k) => `<li${k === semanaDelMes() ? ' style="border-color:var(--flame)"' : ''}><b>Semana ${h.semana}: ${esc(h.n)}</b><br>${esc(h.f)}<br><span class="mini">Si el día está difícil: ${esc(h.m)} Nunca falles dos días seguidos.</span></li>`).join('');
+  $('men').innerHTML = pl.mente.map((m, k) => `<li${k === semanaDelMes() ? ' style="border-color:var(--flame)"' : ''}><b>Semana ${m.semana}: ${esc(m.n)}</b> · ${m.min} min<br>${esc(m.d)}</li>`).join('');
+};
+$('days').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { diaSel = +b.dataset.d; renderPlan(); } });
+$('pdf').addEventListener('click', () => { show('plan'); setTimeout(() => print(), 100); });
+
+// ---------- Mi crecimiento ----------
+function drawW() {
+  const svg = $('wsvg'), box = $('wfig'), M = S.meas.filter(m => m.peso);
+  $('wEmpty').hidden = M.length > 1; box.hidden = M.length < 2;
+  if (M.length < 2) return;
+  const w = box.clientWidth || 400, h = box.clientHeight || 260, pad = { l: 40, r: 14, t: 14, b: 28 };
+  const ys = M.map(m => +m.peso), mn = Math.floor(Math.min(...ys) - 1), mx = Math.ceil(Math.max(...ys) + 1);
+  const X = k => pad.l + k * (w - pad.l - pad.r) / (M.length - 1), Y = v => pad.t + (mx - v) * (h - pad.t - pad.b) / (mx - mn);
+  let g = '';
+  for (let v = mn; v <= mx; v += Math.max(1, Math.round((mx - mn) / 4))) g += `<line x1="${pad.l}" x2="${w - pad.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pad.l - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="var(--soft)">${v}</text>`;
+  const pts = M.map((m, k) => `${X(k)},${Y(+m.peso)}`).join(' ');
+  g += `<polyline points="${pts}" fill="none" stroke="var(--flame)" stroke-width="3" stroke-linejoin="round"/>`;
+  g += M.map((m, k) => `<circle cx="${X(k)}" cy="${Y(+m.peso)}" r="4" fill="var(--flame)"><title>${fechaL(m.dia)}: ${num(m.peso)} kg</title></circle>`).join('');
+  g += `<text x="${X(0)}" y="${h - 8}" font-size="11" fill="var(--soft)">${fechaL(M[0].dia, { day: 'numeric', month: 'short' })}</text><text x="${X(M.length - 1)}" y="${h - 8}" font-size="11" text-anchor="end" fill="var(--soft)">${fechaL(M.at(-1).dia, { day: 'numeric', month: 'short' })}</text>`;
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.innerHTML = g;
+}
+new ResizeObserver(() => { if (!document.querySelector('section[data-p="prog"]').hidden) drawW(); }).observe($('wfig'));
+const renderProg = () => {
+  const M = S.meas.filter(m => m.peso), first = M[0], last = M.at(-1);
+  const mes = hoy.slice(0, 7), LM = S.logs.filter(l => l.dia.startsWith(mes));
+  const cumplidos = LM.filter(l => l.puntaje >= 60).length;
+  let mejor = 0, cur = 0, prev = null;
+  for (const l of [...S.logs].sort((a, b) => a.dia < b.dia ? -1 : 1)) {
+    if (l.puntaje < 60) { cur = 0; prev = null; continue; }
+    const d = new Date(l.dia + 'T12:00'); cur = prev && (d - prev) / 864e5 === 1 ? cur + 1 : 1; prev = d; mejor = Math.max(mejor, cur);
+  }
+  const cint = S.meas.filter(m => m.cintura).at(-1);
+  $('desde').textContent = S.inicio ? `Desde que empezaste el ${fechaL(S.inicio, { day: 'numeric', month: 'long' })}` : '';
+  const K = [
+    ['Peso actual', last ? num(last.peso) + ' kg' : '—', last && first && last !== first ? `${last.peso - first.peso <= 0 ? '' : '+'}${num(last.peso - first.peso)} kg desde el inicio` : 'Registra tu peso semanal'],
+    ['Racha actual', racha() + ' días', `Tu récord: ${mejor} días`],
+    ['Días cumplidos este mes', String(cumplidos), `de ${new Date().getDate()} días`],
+    ['Cintura', cint ? num(cint.cintura, 0) + ' cm' : '—', 'Se actualiza en tu check-in']
+  ];
+  $('kpis').innerHTML = K.map(([a, b, c], k) => `<div class="card kpi${k === 1 ? ' dk' : ''}"><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join('');
+  const d0 = new Date(mes + '-01T12:00'), off = (d0.getDay() + 6) % 7, nD = new Date(d0.getFullYear(), d0.getMonth() + 1, 0).getDate();
+  $('heatT').textContent = `Tu constancia en ${fechaL(mes + '-15', { month: 'long' })}`;
+  const byD = Object.fromEntries(LM.map(l => [+l.dia.slice(8), l.puntaje]));
+  $('heat').innerHTML = ['L', 'M', 'X', 'J', 'V', 'S', 'D'].map(x => `<div style="background:none">${x}</div>`).join('') + '<div style="background:none"></div>'.repeat(off) +
+    Array.from({ length: nD }, (_, k) => { const p = byD[k + 1] ?? 0; const l = p >= 80 ? 'l3' : p >= 60 ? 'l2' : p > 0 ? 'l1' : ''; return `<div class="${l}" title="${k + 1}: ${p} %">${k + 1}</div>`; }).join('');
+  const n = Math.max(1, LM.length), D = LM.map(l => l.datos || {});
+  const pil = [
+    ['Agua', D.reduce((t, d) => t + Math.min(1, (d.cups || 0) / S.plan.agua), 0) / n, 'var(--sky)'],
+    ['Alimentación', D.reduce((t, d) => t + (d.meals || []).filter(Boolean).length / 4, 0) / n, 'var(--leaf)'],
+    ['Ejercicio', D.filter(d => d.ex).length / n, 'var(--flame)'],
+    ['Hábitos', D.filter(d => d.hb).length / n, 'var(--dark)'],
+    ['Mente', D.filter(d => d.mn).length / n, 'var(--coral)']
+  ];
+  $('bars').innerHTML = pil.map(([a, v, c]) => `<div><span>${a}</span><u><i style="width:${Math.round(v * 100)}%;background:${c}"></i></u><em>${Math.round(v * 100)} %</em></div>`).join('');
+  drawW();
+};
+
+// ---------- Mis datos ----------
+const renderDatos = () => {
+  $('d-nombre').value = S.perfil?.nombre ?? ''; $('d-correo').value = S.email;
+  $('d-ciudad').value = S.perfil?.ciudad ?? ''; $('d-tel').value = S.perfil?.telefono ?? '';
+  $('entInfo').textContent = S.intake ? `La respondiste el ${fechaL(S.intake.creada)}. Si cambió tu meta, tu lugar de entrenamiento o tu salud, rehazla y tu plan se actualiza.` : 'Aún no la has respondido.';
+  document.querySelectorAll('.contacto').forEach(e => e.textContent = CFG.CONTACTO);
+};
+$('df').addEventListener('submit', async e => {
+  e.preventDefault();
+  const p = { nombre: $('d-nombre').value.trim(), ciudad: $('d-ciudad').value.trim(), telefono: $('d-tel').value.trim() };
+  try { await api.saveProfile(p); S.perfil = { ...S.perfil, ...p }; nombre(); $('dok').textContent = 'Guardado'; setTimeout(() => $('dok').textContent = '', 2500); } catch (x) { $('dok').textContent = 'No se pudo guardar'; }
+});
+$('chpw').addEventListener('click', async () => { try { await api.reset(S.email); toast('Te enviamos un enlace a tu correo para cambiarla.'); } catch (x) { toast('No se pudo enviar. Intenta más tarde.'); } });
+
+// ---------- Cuenta y facturación ----------
+const ST = { activa: ['Al día', 'Tu suscripción está activa.'], atrasada: ['Pago pendiente', 'Hotmart no pudo cobrar tu renovación. Actualiza tu tarjeta en Hotmart.'], cancelada: ['Cancelada', 'Tu suscripción fue cancelada.'], reembolsada: ['Reembolsada', 'Se hizo el reembolso de tu pago.'] };
+const renderCuenta = () => {
+  const s = S.sub ?? {};
+  const [stT, stP] = ST[s.status] ?? ['Sin plan', 'No encontramos una suscripción con tu correo.'];
+  $('cEst').textContent = stP; $('cSt').textContent = stT; $('cSt2').textContent = s.status === 'activa' ? 'Sin saldo pendiente' : '';
+  $('cPlan').textContent = s.plan_nombre || PRECIOS[s.plan]?.[0] || '—';
+  $('cPrice').textContent = s.precio ? `${s.moneda || 'USD'} ${num(s.precio, 2)} al mes` : '';
+  $('cRen').textContent = s.status === 'activa' ? fechaL(s.proxima_renovacion) : '—';
+  $('mePlan').textContent = s.plan_nombre ? 'Plan ' + s.plan_nombre : '';
+  $('pbox').innerHTML = Object.entries(PRECIOS).map(([k, [n, p]]) => `<a class="opt" ${CFG.PAY[k] ? `href="${esc(CFG.PAY[k])}" target="_blank" rel="noopener"` : 'href="index.html#planes"'} aria-pressed="${k === s.plan}" style="text-decoration:none"><span>${k === s.plan ? 'Tu plan actual' : 'Cambiar a'}</span><b>${n}</b><span>USD ${p} al mes</span></a>`).join('');
+  $('hmLink').href = $('hmLink2').href = CFG.HOTMART_CLIENTE;
+  const tb = $('inv'); $('invEmpty').hidden = S.pagos.length > 0;
+  const MET = { CREDIT_CARD: 'Tarjeta', PIX: 'Pix', BILLET: 'Boleto', PAYPAL: 'PayPal', DEBIT_CARD: 'Débito', PSE: 'PSE' };
+  tb.innerHTML = S.pagos.map(p => `<tr><td data-l="Fecha">${fechaL(p.fecha)}</td><td data-l="Concepto">${esc(p.plan_nombre || 'Kuerpo')}</td><td data-l="Método">${esc(MET[p.metodo] ?? p.metodo ?? '—')}</td><td data-l="Estado"><span class="pill"${/APPROVED|COMPLETE|SUCCESS/i.test(p.estado) ? '' : ' style="background:#ffe3dc;color:#7a2b14"'}>${/APPROVED|COMPLETE|SUCCESS/i.test(p.estado) ? 'Pagado' : esc(p.estado)}</span></td><td class="n" data-l="Valor">${esc(p.moneda || 'USD')} ${num(p.valor, 2)}</td></tr>`).join('');
+};
+
+const nombre = () => { const n = (S.perfil?.nombre || S.email.split('@')[0]).split(' ')[0]; $('meName').textContent = n; $('avI').textContent = n[0].toUpperCase(); $('hello').textContent = `Hola, ${n}`; };
+
+// ---------- inicio ----------
+(async () => {
+  const ses = await api.session();
+  if (!ses) { location.href = 'registro.html#entrar'; return; }
+  S.email = ses.email;
+  if (CFG.DEMO) $('demoNote').hidden = false;
+  const desde = api.hoyISO(new Date(Date.now() - 120 * 864e5));
+  const [perfil, sub, pagos, plan, intake, ultimo, logs, meas] = await Promise.all([api.profile(), api.subscription(), api.payments(), api.plan(), api.intake('inicial'), api.lastIntake(), api.logs(desde), api.measures()]);
+  Object.assign(S, { perfil, sub, pagos: pagos ?? [], plan: plan?.datos, intake, logs: logs ?? [], meas: meas ?? [], inicio: intake?.creada?.slice(0, 10) });
+  S.inactiva = !sub || !['activa', 'atrasada'].includes(sub.status);
+  if (!S.inactiva && !intake) { location.href = 'encuesta.html'; return; }
+  if (!S.inactiva && ultimo?.riesgo) { location.href = 'encuesta.html'; return; }
+  nombre(); renderDatos(); renderCuenta();
+  if (S.inactiva) {
+    $('inactiva').hidden = false;
+    $('inactiva').innerHTML = `Tu suscripción no está activa, así que tu plan y tus retos están en pausa. <a href="index.html#planes"><b>Reactivar mi plan</b></a>`;
+    document.querySelectorAll('#tabs button').forEach(b => { if (!['cuenta', 'fact', 'datos'].includes(b.dataset.t)) b.hidden = true; });
+  } else if (S.plan) {
+    const l = S.logs.find(x => x.dia === hoy); if (l?.datos) dia = { ...dia, ...l.datos };
+    const dow = (new Date().getDay() + 6) % 7; diaSel = dow;
+    $('today').textContent = new Date().toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, c => c.toUpperCase());
+    $('ident').textContent = S.plan.identidad;
+    const mensualEsteMes = ultimo?.tipo === 'mensual' && ultimo.creada?.slice(0, 7) === hoy.slice(0, 7);
+    $('checkin').hidden = !((new Date().getDate() >= 25 && !mensualEsteMes) || S.plan.mes < hoy.slice(0, 7));
+    renderHoy(); renderPlan(); renderProg();
+  }
+  $('load').hidden = true; $('app').hidden = false;
+  show(location.hash.slice(1) || 'hoy');
+})().catch(x => { $('load').textContent = 'No pudimos cargar tu panel. Recarga la página.'; console.error(x); });
+}
+</script>
+</body>
+</html>
