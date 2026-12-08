@@ -4,7 +4,7 @@
 window.KUERPO = {
   // 1) Supabase → Project Settings → API
   SUPABASE_URL: 'https://brdmuqudbmqhwsagnihq.supabase.co',      // ej. 'https://abcdxyz.supabase.co'
-  SUPABASE_ANON_KEY: '',   // ej. 'eyJhbGciOi...'
+  SUPABASE_ANON_KEY: 'sb_publishable_uIrZ9HHax0CqBAGRkKRWWQ_5ilypIHw', // ej. 'eyJhbGciOi...'
 
   // 2) Hotmart → Producto → Ofertas/Planes → enlace de pago de cada plan
   PAY: {
