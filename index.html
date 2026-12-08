@@ -223,7 +223,7 @@ footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between;
     <div>
       <h1>Cada día cuenta. <em>Tu racha</em> lo demuestra.</h1>
       <p class="lead">Un plan mensual de alimentación, entrenamiento, hábitos y bienestar emocional, hecho con tus respuestas. Marca tus retos cada día, mira crecer tu racha y recibe un plan nuevo cada mes según cómo te fue.</p>
-      <div class="ctas"><a class="btn" href="#planes">Ver planes desde $39.900</a><a class="btn out" href="#test">Descubre tu plan</a></div>
+      <div class="ctas"><a class="btn" href="#planes">Ver planes desde USD 9,90</a><a class="btn out" href="#test">Descubre tu plan</a></div>
       <div class="trust"><span>✓ Plan en 24 horas</span><span>✓ Cancela cuando quieras</span><span>✓ Garantía de 7 días</span></div>
     </div>
     <div class="stage">
@@ -326,7 +326,7 @@ footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between;
   <div class="tabs" role="tablist"><button role="tab" id="t-ind" aria-selected="true">Individual</button><button role="tab" id="t-grp" aria-selected="false">En grupo</button></div>
   <div class="grpimg" id="grpimg" hidden><img src="img/grupo.jpg" alt="Grupo entrenando junto"><span>Entrenar juntos es más fácil</span></div>
   <div class="plans" id="plans"></div>
-  <p class="note">¿Empresa con 10 o más personas? Programa de bienestar corporativo desde $29.900 por persona. Escríbenos a hola@kuerpo.fit</p>
+  <p class="note">¿Empresa con 10 o más personas? Programa de bienestar corporativo desde USD 7,90 por persona. Escríbenos a hola@kuerpo.fit</p>
 </div></section>
 
 <section class="band" id="test"><div class="wrap quiz">
@@ -426,17 +426,17 @@ render();
 
 const PAY = Object.fromEntries(['esencial','impulso','total','duo','familia'].map(k => [k, window.KUERPO.PAY[k] || 'registro.html']));
 const IND = [
-  {id:'esencial', name:'Esencial', price:39900, per:'por mes', items:['Plan mensual completo en PDF','Calendario de recetas según tu perfil','Panel de retos diarios y racha','Check-in el día 25 y plan ajustado']},
-  {id:'impulso', name:'Impulso', price:69900, per:'por mes', hot:true, items:['Todo lo de Esencial','Fichas ilustradas de cada ejercicio con video de referencia','Ajuste a mitad de mes','Hábito ancla semanal con recordatorio','Correo de motivación semanal']},
-  {id:'total', name:'Total', price:129900, per:'por mes', items:['Todo lo de Impulso','Check-in semanal','Respuestas por correo en 24 h','Módulo de sueño y estrés','Informe trimestral de tu progreso']}
+  {id:'esencial', name:'Esencial', price:9.90, per:'por mes', items:['Plan mensual completo en PDF','Calendario de recetas según tu perfil','Panel de retos diarios y racha','Check-in el día 25 y plan ajustado']},
+  {id:'impulso', name:'Impulso', price:17.90, per:'por mes', hot:true, items:['Todo lo de Esencial','Fichas ilustradas de cada ejercicio con video de referencia','Ajuste a mitad de mes','Hábito ancla semanal con recordatorio','Correo de motivación semanal']},
+  {id:'total', name:'Total', price:32.90, per:'por mes', items:['Todo lo de Impulso','Check-in semanal','Respuestas por correo en 24 h','Módulo de sueño y estrés','Informe trimestral de tu progreso']}
 ];
 const GRP = [
-  {id:'duo', name:'Dúo', price:99900, per:'por mes · $49.950 cada uno', items:['2 personas, un plan para cada una','Retos compartidos','Rachas de los dos en un mismo tablero']},
-  {id:'familia', name:'Familia o equipo', price:179900, per:'por mes · de 3 a 5 personas', hot:true, items:['Un plan y un panel para cada persona','Reto grupal mensual con ranking de rachas','Menú familiar compartido','Check-in de cada integrante']},
-  {id:'empresa', name:'Empresa', price:29900, per:'por persona al mes · desde 10 personas', from:true, contact:true, items:['Programa de bienestar corporativo','Retos por equipos','Reporte agregado para Recursos Humanos']}
+  {id:'duo', name:'Dúo', price:24.90, per:'por mes · USD 12,45 cada uno', items:['2 personas, un plan para cada una','Retos compartidos','Rachas de los dos en un mismo tablero']},
+  {id:'familia', name:'Familia o equipo', price:44.90, per:'por mes · de 3 a 5 personas', hot:true, items:['Un plan y un panel para cada persona','Reto grupal mensual con ranking de rachas','Menú familiar compartido','Check-in de cada integrante']},
+  {id:'empresa', name:'Empresa', price:7.90, per:'por persona al mes · desde 10 personas', from:true, contact:true, items:['Programa de bienestar corporativo','Retos por equipos','Reporte agregado para Recursos Humanos']}
 ];
 const plans = document.getElementById('plans');
-const cop = v => '$' + Number(v).toLocaleString('es-CO');
+const cop = v => 'USD ' + Number(v).toLocaleString('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const draw = list => { plans.innerHTML = list.map(p => `<article class="plan${p.hot?' hot':''}">${p.hot?'<span class="badge">Más elegido</span>':''}<h3>${p.name}</h3><div class="price">${p.from?'<small>desde </small>':''}${cop(p.price)}</div><div class="per">${p.per}</div><ul>${p.items.map(i => `<li>${i}</li>`).join('')}</ul>${p.contact?'<a class="btn" href="#preguntas">Escríbenos</a>':`<a class="btn" href="${PAY[p.id]}">Quiero ${p.name}</a>`}</article>`).join(''); };
 const ti = document.getElementById('t-ind'), tg = document.getElementById('t-grp');
 const tab = g => { ti.setAttribute('aria-selected', !g); tg.setAttribute('aria-selected', g); draw(g ? GRP : IND); document.getElementById('grpimg').hidden = !g; };

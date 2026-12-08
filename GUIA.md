@@ -57,7 +57,7 @@ En Supabase, entra a **Edge Functions → Deploy a new function → Via Editor**
 
 ## Paso 5. Hotmart (cobro mensual)
 1. Crea el producto **Kuerpo** como **suscripción mensual**, con un plan para cada paquete. El nombre de cada plan debe contener la palabra **Esencial**, **Impulso**, **Total**, **Dúo** o **Familia**.
-2. Cobra en **pesos colombianos (COP)**: Esencial $39.900, Impulso $69.900, Total $129.900, Dúo $99.900 y Familia $179.900 al mes.
+2. Cobra en **dólares (USD)**, mensual: Esencial 9,90, Impulso 17,90, Total 32,90, Dúo 24,90 y Familia 44,90.
 3. En la configuración del producto, pon como **página de agradecimiento**: `https://alejomelocalderon-debug.github.io/kuerpo/registro.html`
 4. En **Herramientas → Webhook (API y notificaciones)**, crea un webhook nuevo:
    - URL: `https://TU-PROYECTO.supabase.co/functions/v1/hotmart-webhook`
