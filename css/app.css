@@ -85,8 +85,17 @@ main{padding:clamp(18px,3vw,36px);max-width:1180px;width:100%}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .week button{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;cursor:pointer}
 .week button[aria-pressed=true]{background:var(--dark);color:#fff;border-color:var(--dark)}
-.ex{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.ex{display:grid;grid-template-columns:200px minmax(0,1fr);align-content:center;gap:4px 16px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
 .ex:first-of-type{border-top:0}
+.ex .ani{grid-row:span 2}.ex:not(:has(.ani)){grid-template-columns:minmax(0,1fr)}
+.ex>div:not(.ani){align-self:end;font-weight:600}.ex a{font-weight:400}
+.ex .mus{white-space:normal}
+.ani{position:relative;aspect-ratio:4/3;border-radius:18px;overflow:hidden;background:var(--dark)}
+.ani canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+.aniB{position:absolute;right:0;bottom:0;width:44px;height:44px;border:0;padding:12px;background:none;color:#fff;opacity:.75;cursor:pointer}
+.aniB svg{display:block;width:20px;height:20px}
+@media(max-width:560px){.ex{grid-template-columns:minmax(0,1fr)}.ex .ani{grid-row:auto}}
+@media print{.ani{display:none}}
 .ex span{color:var(--soft);white-space:nowrap;font-size:14px}
 .hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:0;padding:0;overflow:hidden}
 .hero img{width:100%;height:100%;object-fit:cover;display:block;min-height:220px}

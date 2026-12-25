@@ -2,7 +2,7 @@
 // si cambia un precio o lo que incluye un plan, se cambia aquí (y en los datos JSON-LD de index.html).
 (() => {
 const PLANES = {
-  esencial: { nombre: 'Esencial', precio: 9.90, nivel: 1, items: ['La app con tu plan del mes, en el celular y el computador', 'Recetas de 4 semanas con tus porciones', 'Rutina con la técnica de cada ejercicio', 'Retos diarios, racha y medallas', 'Check-in mensual y plan nuevo cada mes'] },
+  esencial: { nombre: 'Esencial', precio: 9.90, nivel: 1, items: ['La app con tu plan del mes, en el celular y el computador', 'Recetas de 4 semanas con tus porciones', 'Rutina con animación 3D de cada ejercicio', 'Retos diarios, racha y medallas', 'Check-in mensual y plan nuevo cada mes'] },
   impulso: { nombre: 'Impulso', precio: 17.90, nivel: 2, items: ['Todo lo de Esencial', 'Entreno guiado con cronómetro y descansos', 'Lista de mercado que se arma sola', 'Cambias las recetas que no te gusten', 'Ajuste de tu plan cada 2 semanas'] },
   total: { nombre: 'Total', precio: 32.90, nivel: 3, items: ['Todo lo de Impulso', 'Ajuste de tu plan cada semana', 'Módulo de sueño y estrés con pausas guiadas', 'Informe de tus últimos 90 días, siempre al día'] },
   // En grupo: cada persona tiene su cuenta y su plan. Los cupos de verdad los controla la base de datos (cupos_de en schema.sql).
