@@ -16,7 +16,7 @@ window.KUERPO = {
   },
 
   // 3) Correo de contacto que ve el cliente
-  CONTACTO: 'hola@kuerpo.fit',
+  CONTACTO: 'info@kunamedios.com',
 
   // Portal donde el cliente gestiona su suscripción en Hotmart
   HOTMART_CLIENTE: 'https://consumer.hotmart.com'

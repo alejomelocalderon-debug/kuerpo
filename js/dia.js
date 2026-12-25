@@ -41,5 +41,11 @@ const tocaCheckin = (ultimo, plan, hoy) => {
   return (+hoy.slice(8) >= 25 && !hecho) || plan.mes < hoy.slice(0, 7);
 };
 
-window.KDIA = { META, semana, puntaje, racha, mejorRacha, sesionDeHoy, tocaCheckin };
+// Ajuste rápido (Impulso cada 14 días, Total cada 7), contado desde el último ajuste o la última encuesta.
+const tocaAjuste = (ultimo, plan, hoy, cada) => {
+  const desde = [plan.ajuste?.dia, ultimo?.creada && iso(new Date(ultimo.creada))].filter(Boolean).sort().at(-1);
+  return !tocaCheckin(ultimo, plan, hoy) && !!desde && Math.round((new Date(hoy) - new Date(desde)) / 864e5) >= cada;
+};
+
+window.KDIA = { META, semana, puntaje, racha, mejorRacha, sesionDeHoy, tocaCheckin, tocaAjuste };
 })();

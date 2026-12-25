@@ -25,9 +25,9 @@ const R = [
   {t:'a', n:'Ajiaco ligero con pollo', x:['pollo'], i:'Pechuga, papa criolla y pastusa, mazorca, guascas, ¼ de aguacate', p:'Cocina todo en agua con guascas 40 min. Usa crema solo si te cabe en tus porciones de grasa.', img:'mesa'},
   {t:'a', n:'Frijoles, arroz, huevo y aguacate', x:['huevo'], i:'Frijoles cocidos, arroz, 1 huevo, ¼ de aguacate, ensalada', p:'Versión liviana de la bandeja: sin chicharrón y con ensalada.', img:'mesa'},
   {t:'a', n:'Pasta integral con atún y tomate', x:['pescado','gluten'], i:'Pasta integral, 1 lata de atún en agua, tomate, ajo, albahaca, espinaca', p:'Sofríe ajo y tomate, agrega atún y espinaca, mezcla con la pasta.', img:'bowl'},
-  {t:'a', n:'Bowl de garbanzos y vegetales asados', x:[], i:'Garbanzos cocidos, ahuyama, cebolla, pimentón, arroz o quinua, yogur o limón', p:'Asa los vegetales y los garbanzos con paprika 25 min. Sirve sobre el arroz.', img:'bowl'},
+  {t:'a', n:'Bowl de garbanzos y vegetales asados', x:[], i:'Garbanzos cocidos, ahuyama, cebolla, pimentón, arroz o quinua, limón', p:'Asa los vegetales y los garbanzos con paprika 25 min. Sirve sobre el arroz.', img:'bowl'},
   {t:'a', n:'Cazuela ligera de camarones con arroz', x:['mariscos'], i:'Camarones, hogao, leche de coco ligera (2 cucharadas), arroz, ensalada', p:'Cocina los camarones 3 min en el hogao con la leche de coco.', img:'salmon'},
-  {t:'a', n:'Wrap integral de pollo y vegetales', x:['pollo','gluten'], i:'Tortilla integral, pollo, lechuga, tomate, zanahoria rallada, yogur con limón', p:'Rellena, enrolla y calienta 1 min en sartén.', img:'bowl'},
+  {t:'a', n:'Wrap integral de pollo y vegetales', x:['pollo','gluten','lacteo'], i:'Tortilla integral, pollo, lechuga, tomate, zanahoria rallada, yogur con limón', p:'Rellena, enrolla y calienta 1 min en sartén.', img:'bowl'},
   {t:'a', n:'Tortilla de papa y espinaca con ensalada', x:['huevo'], i:'3 huevos, 1 papa cocida, espinaca, cebolla, ensalada verde', p:'Cuaja la tortilla a fuego bajo tapada. Corta en porciones.', img:'mesa'},
   // Cenas
   {t:'c', n:'Crema de ahuyama con pollo desmechado', x:['pollo'], i:'Ahuyama, cebolla, ajo, pollo desmechado', p:'Cocina y licúa la ahuyama. Sirve con el pollo encima.', img:'bowl'},
@@ -47,7 +47,10 @@ const R = [
   {t:'s', n:'Zanahoria y pepino con hummus', x:[], i:'Bastones de zanahoria y pepino, 2 cucharadas de hummus', p:'', img:'agua'},
   {t:'s', n:'Queso campesino con mango', x:['lacteo'], i:'40 g de queso campesino, ½ mango', p:'', img:'agua'},
   {t:'s', n:'Mandarina y almendras', x:['nueces'], i:'2 mandarinas, 10 almendras', p:'', img:'agua'},
-  {t:'s', n:'Crispetas caseras', x:[], i:'3 tazas de crispetas hechas en casa con poca sal', p:'', img:'agua'}
+  {t:'s', n:'Crispetas caseras', x:[], i:'3 tazas de crispetas hechas en casa con poca sal', p:'', img:'agua'},
+  // Desayunos sin huevo ni lácteos. Van al final porque los planes guardados apuntan a cada receta por su posición.
+  {t:'d', n:'Arepa con frijoles y aguacate', x:[], i:'1 arepa mediana, ½ taza de frijoles cocidos, hogao, ¼ de aguacate', p:'Asa la arepa. Calienta los frijoles con una cucharada de hogao y sírvelos encima con el aguacate.', img:'mesa'},
+  {t:'d', n:'Tazón de papaya, banano y chía', x:[], i:'1 taza de papaya, ½ banano, 1 cucharada de chía o linaza, limón', p:'Pica la fruta, agrega la chía y unas gotas de limón. Deja reposar 5 minutos.', img:'batidos'}
 ];
 const CARNICO = ['carne', 'pollo', 'pescado', 'mariscos'];
 
@@ -186,6 +189,53 @@ function generar(r, opts = {}) {
   };
 }
 
+// Ajuste dentro del mes. d = { series, verdura } suma o quita; corto = sesiones con un ejercicio menos.
+// plan.ajuste guarda el total para que el plan del mes siguiente lo conserve.
+const entre = (v, a, b) => Math.max(a, Math.min(b, v));
+function mover(plan, d) {
+  const a = { series: 0, verdura: 0, corto: false, ...plan.ajuste };
+  const p = structuredClone(plan);
+  const series = entre(a.series + (d.series ?? 0), -1, 1), verdura = entre(a.verdura + (d.verdura ?? 0), 0, 1), corto = d.corto ?? a.corto;
+  for (const s of p.entreno.sesiones) {
+    if (s.fuera) { s.ejercicios.push(s.fuera); delete s.fuera; }
+    for (const e of s.ejercicios) if (e.series > 1) { e.base ??= e.series; e.series = Math.max(2, e.base + series); }
+    if (corto && s.ejercicios.length > 3) s.fuera = s.ejercicios.pop();
+  }
+  p.porciones.verdura += verdura - a.verdura;
+  p.ajuste = { ...a, series, verdura, corto };
+  return p;
+}
+
+// Respuestas del ajuste rápido → cambios y lo que se le cuenta a la persona
+function ajustar(plan, r, dia) {
+  const d = {}, dice = [];
+  const antes = { series: 0, verdura: 0, corto: false, ...plan.ajuste };
+  if (r.esfuerzo === 'facil') d.series = 1;
+  if (r.esfuerzo === 'duro') d.series = -1;
+  if (r.tiempo === 'no') d.corto = true;
+  if (r.tiempo === 'sobra') d.corto = false;
+  if (r.hambre === 'si') d.verdura = 1;
+  const p = mover(plan, d), q = p.ajuste;
+  const series = x => x.entreno.sesiones.reduce((t, s) => t + (s.ejercicios[0]?.series ?? 0), 0), va = series(p) - series(plan);
+  if (va > 0) dice.push('Sumamos una serie a tus ejercicios.');
+  if (va < 0) dice.push('Quitamos una serie para que termines con buena técnica.');
+  if (r.esfuerzo === 'duro' && va === 0) dice.push('Ya tienes el mínimo de series. Haz menos repeticiones y descansa 30 segundos más entre series.');
+  if (q.corto && !antes.corto) dice.push('Tus sesiones quedan con un ejercicio menos.');
+  if (!q.corto && antes.corto) dice.push('Tus sesiones vuelven a estar completas.');
+  if (q.verdura > antes.verdura) dice.push('Sumamos un puño de verdura en tus comidas principales, que llena más.');
+  q.dia = dia;
+  return { plan: p, dice };
+}
+
+// Otra receta para ese momento del día. Solo usa las que ya están en el plan, así respeta lo que la persona no come.
+function otraReceta(plan, d, k) {
+  const hay = [...new Set(plan.comidas.map(c => c[k]))].sort((a, b) => a - b), va = plan.comidas[d][k];
+  if (hay.length < 2) return null;
+  const p = structuredClone(plan);
+  p.comidas[d][k] = hay[(hay.indexOf(va) + 1) % hay.length];
+  return p;
+}
+
 // Ajuste del mes siguiente a partir del check-in mensual
 function siguiente(inicial, chequeo, opts = {}) {
   const r = { ...inicial, ...chequeo.cambios };
@@ -194,8 +244,9 @@ function siguiente(inicial, chequeo, opts = {}) {
   const progreso = (opts.progreso ?? 0) + (cons >= 70 ? 1 : 0);
   if (cons < 40 && +r.dias > 2) r.dias = +r.dias - 1;  // nunca fallar dos veces: plan más fácil
   if (chequeo.dificil === 'tiempo') r.minutos = Math.min(+r.minutos || 30, 30);
-  return { respuestas: r, plan: generar(r, { ...opts, progreso }) };
+  const { series = 0, verdura = 0, corto = false } = opts.ajuste ?? {};
+  return { respuestas: r, plan: mover(generar(r, { ...opts, progreso }), { series, verdura, corto }) };
 }
 
-window.KPLAN = { R, generar, siguiente, riesgo, aguaVasos };
+window.KPLAN = { R, generar, siguiente, ajustar, otraReceta, riesgo, aguaVasos };
 })();

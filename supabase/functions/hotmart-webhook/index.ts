@@ -21,6 +21,7 @@ const BAJA: Record<string, string> = {
 // Nombre del plan en Hotmart → id interno. Ajustar si los nombres cambian.
 function planId(nombre = ''): string {
   const n = nombre.toLowerCase();
+  if (n.includes('empresa')) return 'empresa';
   if (n.includes('esencial')) return 'esencial';
   if (n.includes('impulso')) return 'impulso';
   if (n.includes('total')) return 'total';
@@ -45,13 +46,19 @@ Deno.serve(async (req) => {
 
   const ev: string = body?.event ?? '';
   const d = body?.data ?? {};
-  const email: string = (d.buyer?.email ?? d.subscriber?.email ?? '').trim().toLowerCase();
+  const email: string = (d.buyer?.email ?? d.subscriber?.email ?? d.subscription?.user?.email ?? '').trim().toLowerCase();
   if (!email) return new Response('sin correo', { status: 200 });
 
-  const planNombre = d.subscription?.plan?.name ?? d.plan?.name ?? d.offer?.code ?? d.product?.name ?? '';
-  const status = ACTIVA.includes(ev) ? 'activa' : ATRASADA.includes(ev) ? 'atrasada' : BAJA[ev];
+  const planNombre = d.plans?.find((p: any) => p.current)?.name ?? d.subscription?.plan?.name ?? d.plan?.name ?? d.offer?.code ?? d.product?.name ?? '';
+  const nuevo = ACTIVA.includes(ev) ? 'activa' : ATRASADA.includes(ev) ? 'atrasada' : BAJA[ev];
 
-  const { data: antes } = await db.from('subscriptions').select('status').eq('email', email).maybeSingle();
+  const { data: antes } = await db.from('subscriptions').select('status, subscriber_code').eq('email', email).maybeSingle();
+
+  // Quien cambia de plan paga el nuevo y cancela el anterior con el mismo correo:
+  // la baja de la suscripción vieja no debe cerrar la que está activa.
+  const code = d.subscription?.subscriber?.code ?? d.subscriber?.code ?? d.subscription?.subscriber_code;
+  const esVieja = nuevo !== 'activa' && antes?.status === 'activa' && !!code && !!antes.subscriber_code && code !== antes.subscriber_code;
+  const status = esVieja ? undefined : nuevo;
 
   if (status) {
     const fila: Record<string, unknown> = { email, status, actualizada: new Date().toISOString() };
@@ -59,7 +66,6 @@ Deno.serve(async (req) => {
     if (d.buyer?.checkout_phone) fila.telefono = d.buyer.checkout_phone;
     if (planNombre) { fila.plan = planId(planNombre); fila.plan_nombre = planNombre; }
     if (d.purchase?.price?.value != null) { fila.precio = d.purchase.price.value; fila.moneda = d.purchase.price.currency_value; }
-    const code = d.subscription?.subscriber?.code ?? d.subscriber?.code;
     if (code) fila.subscriber_code = code;
     const prox = fecha(d.purchase?.date_next_charge);
     if (prox) fila.proxima_renovacion = prox;
@@ -93,7 +99,7 @@ Deno.serve(async (req) => {
         subject: 'Tu plan Kuerpo está activo: crea tu cuenta',
         html: `<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto">
           <h1 style="font-size:26px">${nombre}, te damos la bienvenida a Kuerpo</h1>
-          <p>Tu pago quedó aprobado. Ahora crea tu cuenta con este mismo correo, responde la entrevista inicial (10 minutos) y tu plan del mes aparece de inmediato en tu panel.</p>
+          <p>Tu pago quedó aprobado. Ahora crea tu cuenta con este mismo correo, responde la entrevista inicial (10 minutos) y tu plan del mes aparece de inmediato en la app, en tu celular o en tu computador.</p>
           <p><a href="${link}" style="display:inline-block;background:#0e1a14;color:#fff;padding:14px 24px;border-radius:99px;text-decoration:none;font-weight:bold">Crear mi cuenta</a></p>
           <p style="color:#666;font-size:13px">Kuerpo es acompañamiento educativo en hábitos, alimentación y ejercicio. No reemplaza la atención médica.</p></div>`
       })

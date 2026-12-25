@@ -38,7 +38,16 @@ function supa() {
     onRecovery(cb) { sb.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') cb(); }); },
     async profile() { const u = await uid(); return one(sb.from('profiles').select('*').eq('id', u.id).maybeSingle()); },
     async saveProfile(p) { const u = await uid(); return one(sb.from('profiles').upsert({ ...p, id: u.id, email: u.email })); },
-    async subscription() { return one(sb.from('subscriptions').select('*').maybeSingle()); },
+    // La suscripción propia o, si no hay una activa, la del grupo que invitó a este correo.
+    async subscription() {
+      const mia = await one(sb.from('subscriptions').select('*').maybeSingle());
+      if (['activa', 'atrasada'].includes(mia?.status)) return mia;
+      const { data } = await sb.rpc('mi_acceso');
+      return data ?? mia;
+    },
+    async grupo() { return one(sb.rpc('grupo_ver')); },
+    async grupoAgregar(correo) { return one(sb.rpc('grupo_agregar', { correo })); },
+    async grupoQuitar(correo) { return one(sb.rpc('grupo_quitar', { correo })); },
     async payments() { return one(sb.from('payments').select('*').order('fecha', { ascending: false })); },
     async intake(tipo) { const u = await uid(); return one(sb.from('intakes').select('*').eq('user_id', u.id).eq('tipo', tipo).order('creada', { ascending: false }).limit(1).maybeSingle()); },
     async lastIntake() { const u = await uid(); return one(sb.from('intakes').select('*').eq('user_id', u.id).order('creada', { ascending: false }).limit(1).maybeSingle()); },
@@ -76,6 +85,7 @@ function demo() {
     async profile() { return me()?.profile ?? null; },
     async saveProfile(p) { Object.assign(me().profile, p); save(); },
     async subscription() { return me()?.sub ?? null; },
+    async grupo() { return null; },
     async payments() { return me()?.pays ?? []; },
     async intake(tipo) { return [...(me()?.intakes ?? [])].reverse().find(i => i.tipo === tipo) ?? null; },
     async lastIntake() { return me()?.intakes.at(-1) ?? null; },
