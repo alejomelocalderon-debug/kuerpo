@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kuerpo</title>
+<meta name="description" content="Tu plan de alimentación, ejercicio y hábitos en el celular: marca tus retos, entrena con cronómetro y cuida tu racha.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#e4ff3a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icono-192.png">
+<link rel="apple-touch-icon" href="icons/icono-180.png">
+<meta name="apple-mobile-web-app-title" content="Kuerpo">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preload" href="fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/kuerpo-app.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="fire" viewBox="0 0 40 50"><path d="M20 2c3 9 14 15 14 29a14 14 0 0 1-28 0c0-7 4-11 7-14 0 5 2 8 5 9-2-9 0-17 2-24z" fill="#ff5226"/><path d="M20 22c2 5 7 8 7 14a7 7 0 0 1-14 0c0-4 3-6 4-8 1 3 2 4 3 4-1-4-1-7 0-10z" fill="#e4ff3a"/></symbol>
+  <symbol id="i-hoy" viewBox="0 0 24 24"><path d="M12 3c2 5 7 7 7 12a7 7 0 0 1-14 0c0-3 2-5 3-7 1 2 2 3 3 3-1-3 0-6 1-8z"/></symbol>
+  <symbol id="i-entrenar" viewBox="0 0 24 24"><path d="M3 9v6M6.5 6v12M17.5 6v12M21 9v6M6.5 12h11"/></symbol>
+  <symbol id="i-comer" viewBox="0 0 24 24"><path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21v-7M17 14c-2 0-3-2-3-5s1-6 3-6v11z"/></symbol>
+  <symbol id="i-progreso" viewBox="0 0 24 24"><path d="M4 20V13M10 20V8M16 20v-9M21 20H3"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></symbol>
+</defs></svg>
+
+<div class="carga" id="carga" role="status"><i>K</i><p id="cargaT">Cargando tu día…</p><button class="btn" id="reintentar" hidden>Intentar de nuevo</button></div>
+
+<div class="app" id="app" hidden>
+  <p class="aviso" id="sinRed" hidden>Sin conexión. Lo que marques se guarda aquí y se sube cuando vuelva el internet.</p>
+  <p class="aviso demo" id="demoBar" hidden>Demo con datos de ejemplo. <a href="index.html#planes">Quiero mi plan</a></p>
+
+  <main>
+    <section data-p="hoy">
+      <header class="cima">
+        <div class="linea"><div><h1 id="hola"></h1><p id="fecha"></p></div><button class="av" data-abre="perfil" aria-label="Mi perfil"></button></div>
+        <div class="racha"><svg aria-hidden="true"><use href="#fire"/></svg><b id="nRacha">0</b><p><strong id="tRacha"></strong><span id="mRacha"></span></p></div>
+        <div class="semana" id="semana"></div>
+      </header>
+      <a class="tira" id="checkin" href="encuesta.html?tipo=mensual" hidden><b>Haz tu check-in del mes</b><span>3 minutos y tu próximo plan llega ajustado</span></a>
+      <div class="tira" id="instala" hidden><div><b>Instala Kuerpo en tu celular</b><span>Se abre como cualquier app, también sin internet</span></div><button class="btn sm" id="bInstala">Instalar</button><button class="cerrar" id="noInstala" aria-label="Cerrar"><svg class="ic"><use href="#i-x"/></svg></button></div>
+
+      <div class="meta"><div class="barra"><i id="barra"></i><u></u></div><p id="metaT" aria-live="polite"></p></div>
+
+      <button class="foto" id="heroEj"></button>
+
+      <div class="bloque agua"><div class="linea"><div><h2>Agua</h2><p id="aguaT"></p></div><div class="pasos"><button id="aMenos" aria-label="Quitar un vaso">−</button><button id="aMas" aria-label="Sumar un vaso">+</button></div></div><div class="vasos" id="vasos" aria-hidden="true"></div></div>
+
+      <div class="bloque"><div class="linea"><h2>Tus comidas de hoy</h2><p id="comT"></p></div></div>
+      <div class="carril" id="comidas" tabindex="0" aria-label="Comidas de hoy"></div>
+
+      <div class="bloque"><h2>Tu cabeza y tus hábitos</h2><div id="retos"></div></div>
+    </section>
+
+    <section data-p="entrenar" hidden>
+      <header class="cima baja"><div class="linea"><div><h1>Entrenar</h1><p id="eDias"></p></div><button class="av" data-abre="perfil" aria-label="Mi perfil"></button></div></header>
+      <div class="fichas" id="eTabs" role="group" aria-label="Elige la sesión"></div>
+      <div id="eSes"></div>
+      <div class="bloque"><h2>Cómo avanza tu mes</h2><ol class="mes" id="eMes"></ol></div>
+      <p class="fino">Si sientes dolor, mareo o malestar, detente y consulta a un profesional de la salud.</p>
+    </section>
+
+    <section data-p="comer" hidden>
+      <header class="cima baja"><div class="linea"><div><h1>Comer</h1><p id="cSub"></p></div><button class="av" data-abre="perfil" aria-label="Mi perfil"></button></div></header>
+      <div class="fichas dos" role="group" aria-label="Recetas o mercado"><button data-c="menu" aria-pressed="true">Recetas</button><button data-c="mercado" aria-pressed="false">Lista de mercado</button></div>
+      <div id="vMenu"><div class="dias" id="cDias" role="group" aria-label="Día de la semana"></div><div id="cPlatos"></div>
+        <div class="bloque"><h2>Tus porciones</h2><p>En cada comida principal, medidas con tu mano.</p><div class="porc" id="porc"></div></div></div>
+      <div id="vMercado" hidden><div class="bloque"><h2 id="mT"></h2><p>Todo lo que usan las recetas de esta semana. Toca lo que ya tengas.</p><div class="barra"><i id="mBar"></i></div></div><div id="mLista"></div></div>
+      <p class="fino">Kuerpo es acompañamiento educativo. No es una dieta médica ni reemplaza a un profesional de la salud.</p>
+    </section>
+
+    <section data-p="progreso" hidden>
+      <header class="cima baja"><div class="linea"><div><h1>Progreso</h1><p id="pSub"></p></div><button class="av" data-abre="perfil" aria-label="Mi perfil"></button></div></header>
+      <div class="bloque grande"><div class="cifras" id="cifras"></div><button class="btn ancho" id="compartir">Compartir mi racha</button></div>
+      <div class="bloque"><h2 id="calT"></h2><div class="cal" id="cal"></div><p class="fino izq">Un día cuenta para tu racha desde 60 % de tus retos.</p></div>
+      <div class="bloque"><h2>Medallas</h2><div class="medallas" id="medallas"></div></div>
+      <div class="bloque"><h2>Tu peso</h2><div class="graf" id="graf"></div><form id="fPeso" novalidate><label for="peso">Peso de hoy en kg</label><div><input id="peso" type="text" inputmode="decimal" autocomplete="off" placeholder="Ej. 64,5"><button class="btn" type="submit">Guardar</button></div></form><p class="fino izq">Una vez por semana, en ayunas, es suficiente.</p></div>
+    </section>
+  </main>
+
+  <nav class="barraN" id="nav" aria-label="Secciones">
+    <button data-t="hoy"><svg class="ic"><use href="#i-hoy"/></svg>Hoy</button>
+    <button data-t="entrenar"><svg class="ic"><use href="#i-entrenar"/></svg>Entrenar</button>
+    <button data-t="comer"><svg class="ic"><use href="#i-comer"/></svg>Comer</button>
+    <button data-t="progreso"><svg class="ic"><use href="#i-progreso"/></svg>Progreso</button>
+  </nav>
+</div>
+
+<dialog class="hoja" id="hoja" aria-labelledby="hojaT"><div class="asa"><h2 id="hojaT"></h2><button class="cerrar" data-cierra aria-label="Cerrar"><svg class="ic"><use href="#i-x"/></svg></button></div><div id="hojaC"></div></dialog>
+
+<dialog class="player" id="player" aria-label="Entrenamiento guiado">
+  <div class="pTop"><span id="wPaso"></span><button class="cerrar" data-cierra aria-label="Cerrar entrenamiento"><svg class="ic"><use href="#i-x"/></svg></button></div>
+  <div class="barra"><i id="wBar"></i></div>
+  <div class="pCen" id="wCen"></div>
+  <div class="pPie" id="wPie"></div>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="js/vendor/supabase-2.121.0.js"></script>
+<script src="js/config.js"></script>
+<script>
+// app.html?demo abre la app con datos de ejemplo, sin cuenta y sin tocar la base de datos.
+if (new URLSearchParams(location.search).has('demo')) Object.assign(window.KUERPO, { DEMO: true, MUESTRA: true, DEMO_KEY: 'kuerpo-muestra' });
+</script>
+<script src="js/api.js"></script>
+<script src="js/plan.js"></script>
+<script src="js/dia.js"></script>
+<script src="js/mercado.js"></script>
+<script src="js/tecnica.js"></script>
+<script src="js/muestra.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

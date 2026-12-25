@@ -4,10 +4,23 @@ const K = window.KUERPO;
 const hoyISO = (d = new Date()) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 const mesISO = (d = new Date()) => hoyISO(d).slice(0, 7);
 
+// La app guarda una copia en el celular para abrir sin internet. Se borra al salir de la cuenta.
+const COPIA = 'kuerpo-copia';
+const borrarCopia = () => { try { localStorage.removeItem(COPIA); } catch (e) {} };
+
+// En el celular la casa del miembro es la app; en computador, el panel.
+const instalada = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const casa = () => instalada() || innerWidth <= 800 ? 'app.html' : 'miembros.html';
+
 // ---------- Supabase ----------
 function supa() {
   const sb = window.supabase.createClient(K.SUPABASE_URL, K.SUPABASE_ANON_KEY);
-  const uid = async () => (await sb.auth.getUser()).data.user;
+  // Sin internet getUser() responde "sin usuario"; se avisa como error de red para no confundirlo con una sesión cerrada.
+  const uid = async () => {
+    const { data, error } = await sb.auth.getUser();
+    if (error?.name === 'AuthRetryableFetchError') throw error;
+    return data.user;
+  };
   const one = async q => { const { data, error } = await q; if (error) throw error; return data; };
   const base = location.origin + location.pathname.replace(/[^/]*$/, '');
   return {
@@ -19,7 +32,7 @@ function supa() {
       return { needsConfirm: !data.session };
     },
     async signIn(email, pw) { const { error } = await sb.auth.signInWithPassword({ email, password: pw }); if (error) throw new Error(/Email not confirmed/i.test(error.message) ? 'SIN_CONFIRMAR' : 'CREDENCIALES'); },
-    async signOut() { await sb.auth.signOut(); },
+    async signOut() { borrarCopia(); await sb.auth.signOut(); },
     async reset(email) { const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: base + 'registro.html?nueva=1' }); if (error) throw error; },
     async setPassword(pw) { const { error } = await sb.auth.updateUser({ password: pw }); if (error) throw error; },
     onRecovery(cb) { sb.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') cb(); }); },
@@ -42,7 +55,7 @@ function supa() {
 
 // ---------- Demostración (todo en este navegador) ----------
 function demo() {
-  const KEY = 'kuerpo-db';
+  const KEY = K.DEMO_KEY ?? 'kuerpo-db';
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
   const st = load();
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
@@ -56,7 +69,7 @@ function demo() {
     async canRegister() { return true; },
     async signUp(email, pw, nombre) { const u = st.users[email] ?? nuevo(email, nombre); u.pw = pw; st.users[email] = u; st.sesion = email; save(); return { needsConfirm: false }; },
     async signIn(email, pw) { const u = st.users[email]; if (!u || u.pw !== pw) throw new Error('CREDENCIALES'); st.sesion = email; save(); },
-    async signOut() { delete st.sesion; save(); },
+    async signOut() { borrarCopia(); delete st.sesion; save(); },
     async reset() {},
     async setPassword(pw) { if (me()) { me().pw = pw; save(); } },
     onRecovery() {},
@@ -80,4 +93,5 @@ function demo() {
 window.KAPI = K.DEMO ? demo() : supa();
 window.KAPI.hoyISO = hoyISO;
 window.KAPI.mesISO = mesISO;
+Object.assign(window.KAPI, { COPIA, instalada, casa });
 })();

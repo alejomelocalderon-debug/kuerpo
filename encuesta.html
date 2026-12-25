@@ -111,7 +111,7 @@
 </div>
 <nav class="nav" id="nav" hidden><button class="btn ghost" type="button" id="atras">Atrás</button><button class="btn" type="button" id="sig">Siguiente</button></nav>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/vendor/supabase-2.121.0.js"></script>
 <script src="js/config.js"></script>
 <script src="js/api.js"></script>
 <script src="js/plan.js"></script>
@@ -208,7 +208,7 @@ function listo(plan) {
   fin.innerHTML = `<span class="chip">Plan listo</span><h1>Tu plan de ${new Date(plan.mes + '-15').toLocaleDateString('es-CO', { month: 'long' })} está listo</h1>
     <p>Meta del mes: <b>${plan.meta}</b>. Entrenas ${plan.entreno.dias} días por semana, tomas ${plan.agua} vasos de agua al día y cada semana sumas un hábito nuevo.</p>
     <p class="hint">${plan.identidad}</p>
-    <a class="btn" href="miembros.html">Ir a mi panel</a>`;
+    <a class="btn" href="${api.casa()}">Ver mi plan</a>`;
 }
 
 function bloqueo(rg) {

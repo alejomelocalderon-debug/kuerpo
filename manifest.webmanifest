@@ -1,0 +1,27 @@
+{
+  "id": "/kuerpo/app",
+  "name": "Kuerpo: tu plan y tu racha",
+  "short_name": "Kuerpo",
+  "description": "Tu plan de alimentación, ejercicio y hábitos: marca tus retos, entrena con cronómetro y cuida tu racha.",
+  "lang": "es-CO",
+  "start_url": "app.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#e4ff3a",
+  "theme_color": "#e4ff3a",
+  "categories": ["health", "fitness", "lifestyle"],
+  "icons": [
+    { "src": "icons/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icono-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Entrenar", "url": "app.html#entrenar" },
+    { "name": "Lista de recetas", "url": "app.html#comer" }
+  ],
+  "screenshots": [
+    { "src": "icons/captura-hoy.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Tu día y tu racha" },
+    { "src": "icons/captura-entreno.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Entreno guiado" }
+  ]
+}
