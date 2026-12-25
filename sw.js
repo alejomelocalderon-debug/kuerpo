@@ -2,7 +2,7 @@
 // Páginas, estilos y scripts: primero la red (así cada cambio del sitio se ve enseguida) y la copia si no hay conexión.
 // Fotos, fuentes e íconos: primero la copia. Al cambiar uno de esos archivos sin cambiarle el nombre, sube el número de versión.
 const V = 'kuerpo-1';
-const BASE = ['app.html', 'manifest.webmanifest', 'css/kuerpo-app.css', 'js/vendor/supabase-2.121.0.js', 'js/config.js', 'js/api.js', 'js/plan.js', 'js/dia.js', 'js/mercado.js', 'js/tecnica.js', 'js/muestra.js', 'js/app.js',
+const BASE = ['app.html', 'manifest.webmanifest', 'css/kuerpo-app.css', 'js/vendor/supabase-2.121.0.js', 'js/config.js', 'js/api.js', 'js/plan.js', 'js/dia.js', 'js/mercado.js', 'js/tecnica.js', 'js/mueve.js', 'js/anima.js', 'js/muestra.js', 'js/app.js',
   'fonts/anton.woff2', 'fonts/inter.woff2', 'icons/icono-192.png',
   ...['abdominales', 'agua', 'batidos', 'bowl', 'correr', 'desayuno', 'esterilla', 'flexiones', 'mancuernas', 'mesa', 'salmon'].map(n => `img/${n}.jpg`)];
 

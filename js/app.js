@@ -154,11 +154,15 @@ function pintarEntrenar() {
   $('eTabs').innerHTML = lista.map(x => `<button data-s="${x.clave}" aria-pressed="${x === s}">${esc(x.nombre)}</button>`).join('');
   const sigue = W && W.ses.clave === s.clave && !W.fin;
   $('eSes').innerHTML = `<button class="foto" data-inicia><img src="${fotoSes(s)}" alt=""><strong>${esc(s.nombre)}</strong><span>${en.minutos} min, ${s.ejercicios.length} ejercicios${deHoy?.clave === s.clave ? ', te toca hoy' : ''}</span><em>${ic('play')}${sigue ? 'Continuar' : 'Empezar'}</em></button>
-    <ol class="ejs">${s.ejercicios.map(e => `<li><div class="linea"><h3>${esc(e.n)}</h3><span>${e.series > 1 ? e.series + ' × ' : ''}${esc(e.reps)}</span></div><p>${esc(window.KTEC[e.n] ?? '')}</p><a href="${video(e.n)}" target="_blank" rel="noopener">Ver técnica en video</a></li>`).join('')}</ol>
+    <ol class="ejs">${s.ejercicios.map(e => `<li>${figura(e.n)}<div class="linea"><h3>${esc(e.n)}</h3><span>${e.series > 1 ? e.series + ' × ' : ''}${esc(e.reps)}</span></div>${trabaja(e.n)}<p>${esc(window.KTEC[e.n] ?? '')}</p><a href="${video(e.n)}" target="_blank" rel="noopener">Ver técnica en video</a></li>`).join('')}</ol>
     <div class="bloque" style="padding-top:18px"><p>${esc(en.extra)}</p></div>
     <div class="accion"><button class="btn linea ancho" data-ya>${dia.ex ? 'Quitar el entreno de hoy' : 'Ya entrené hoy por mi cuenta'}</button></div>`;
+  window.KANIMA.monta($('eSes'));
   $('eMes').innerHTML = en.semanas.map((x, k) => `<li class="${k === D.semana() ? 'va' : ''}">${esc(x)}</li>`).join('');
 }
+// Figura animada (js/anima.js) y músculos que trabajan
+const figura = n => `<div class="ani" data-ej="${esc(n)}"></div>`;
+const trabaja = n => { const m = window.KANIMA.musculos(n); return m ? `<p class="mus">Trabaja ${esc(m)}</p>` : ''; };
 const video = n => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(n + ' técnica correcta');
 $('eTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { selSes = b.dataset.s; pintarEntrenar(); } });
 $('eSes').addEventListener('click', e => {
@@ -207,15 +211,16 @@ function pintarPaso() {
     const sig = W.pasos[W.i + 1];
     if (!W.hasta) W.hasta = Date.now() + p.s * 1000;
     $('wPaso').textContent = 'Descansa';
-    $('wCen').innerHTML = `<h2>Descansa</h2><div class="num" id="wNum"></div><p>Sigue: ${esc(sig.e.n)}${sig.e.series > 1 ? `, serie ${sig.k} de ${sig.e.series}` : ''}</p>`;
+    $('wCen').innerHTML = `<h2>Descansa</h2><div class="num" id="wNum"></div>${figura(sig.e.n)}<p>Sigue: ${esc(sig.e.n)}${sig.e.series > 1 ? `, serie ${sig.k} de ${sig.e.series}` : ''}</p>`;
     $('wPie').innerHTML = '<button class="btn sec" data-w="mas">+15 s</button><button class="btn" data-w="sigue">Seguir ya</button>';
   } else {
     const s = segundos(p.e.reps);
     $('wPaso').textContent = `Ejercicio ${p.j + 1} de ${W.ses.ejercicios.length}`;
-    $('wCen').innerHTML = `<h2>${esc(p.e.n)}</h2>${p.e.series > 1 ? `<div class="serie" role="img" aria-label="Serie ${p.k} de ${p.e.series}">${Array.from({ length: p.e.series }, (_, k) => `<i class="${k + 1 < p.k ? 'si' : k + 1 === p.k ? 'va' : ''}"></i>`).join('')}</div>` : ''}
+    $('wCen').innerHTML = `${figura(p.e.n)}<h2>${esc(p.e.n)}</h2>${p.e.series > 1 ? `<div class="serie" role="img" aria-label="Serie ${p.k} de ${p.e.series}">${Array.from({ length: p.e.series }, (_, k) => `<i class="${k + 1 < p.k ? 'si' : k + 1 === p.k ? 'va' : ''}"></i>`).join('')}</div>` : ''}
       <div class="num${s ? '' : ' rep'}" id="wNum">${s ? reloj(s) : esc(p.e.reps.replace(' a ', '-'))}${s ? '' : '<small>veces</small>'}</div><p>${esc(window.KTEC[p.e.n] ?? '')}</p><a href="${video(p.e.n)}" target="_blank" rel="noopener">Ver técnica en video</a>`;
     $('wPie').innerHTML = (W.i ? '<button class="btn sec" data-w="atras">Atrás</button>' : '') + (s && !W.hasta ? '<button class="btn" data-w="crono">Iniciar tiempo</button>' : `<button class="btn" data-w="sigue">${s ? 'Terminé' : 'Serie lista'}</button>`);
   }
+  window.KANIMA.monta($('wCen'));
   ticW();
 }
 function ticW() {
