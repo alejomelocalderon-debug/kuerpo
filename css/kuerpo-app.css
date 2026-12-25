@@ -123,6 +123,19 @@ a.tira{display:block;padding:14px 16px}
 .item span{margin-left:auto;color:var(--soft);font-size:14px;white-space:nowrap}
 .item[aria-pressed=true]{color:var(--soft);text-decoration:line-through}.item[aria-pressed=true] i{background:var(--leaf);border-color:var(--leaf);color:#fff}
 
+.candado{display:grid;gap:14px;justify-items:start;margin-top:14px;padding:18px;border-radius:22px;background:var(--panel)}
+.candado p{color:var(--soft);font-size:15px;margin-top:4px}.candado .btn{background:var(--lime);color:var(--dark)}
+button.tira{width:calc(100% - 40px);border:0;text-align:left;display:block;padding:14px 16px;background:var(--lime);color:var(--dark)}button.tira span{color:inherit}
+.foto.baja{min-height:210px}.foto.baja:active{transform:none}.foto.baja span{margin-bottom:0}
+.aviso .tres{padding:6px 0 4px}.aviso .tres button{min-height:44px;background:#2b3d33;color:#fff}.aviso .tres [aria-pressed=true]{background:var(--lime);color:var(--dark)}
+.gente{list-style:none;margin:10px 0}.gente li{display:flex;align-items:center;gap:8px;min-height:64px;border-bottom:1px solid var(--line)}.gente li>div{flex:1}.gente h3{overflow-wrap:anywhere}.gente p{font-size:14px}
+.llama{display:flex;align-items:center;gap:6px;font:400 28px/1 Anton,sans-serif}.llama svg{width:22px;height:28px}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#grupo .btn{margin-top:12px}
+fieldset{border:0;margin:0 0 18px;padding:0}legend{font-weight:700;padding:0;margin-bottom:8px}
+form .ops{flex-wrap:wrap;gap:8px}.ops label{position:relative;display:inline-flex;align-items:center;min-height:46px;margin:0;padding:0 16px;border-radius:14px;background:var(--panel);cursor:pointer}
+.ops input{position:absolute;opacity:0;min-height:0;width:1px;height:1px}.ops label:has(:checked){background:var(--ink);color:var(--bg)}.ops label:has(:focus-visible){outline:3px solid var(--flame);outline-offset:2px}
+.pil{margin:14px 0}.pil div{min-width:0}.pil>div{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;padding:5px 0}.pil dt{font-weight:600}.pil dd{margin:0;display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:10px;align-items:center}.pil .barra{margin:0}.pil b{text-align:right}
 .cifras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
 .cifras b{display:block;font:400 50px/1 Anton,sans-serif}.cifras div:first-child b{color:var(--flame)}
 .cifras span{font-size:14px;color:var(--soft);line-height:1.25;display:block;margin-top:4px}

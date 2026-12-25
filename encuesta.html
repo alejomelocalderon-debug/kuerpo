@@ -196,7 +196,7 @@ async function terminar() {
   const prev = await api.plan();
   const sig = new Date(); sig.setDate(sig.getDate() + 7);
   const mes = sig.toISOString().slice(0, 7);
-  const { plan } = P.siguiente(ini?.respuestas ?? {}, { ...ch, cambios }, { email: ses?.email, mes, progreso: prev?.datos?.progreso ?? 0 });
+  const { plan } = P.siguiente(ini?.respuestas ?? {}, { ...ch, cambios }, { email: ses?.email, mes, progreso: prev?.datos?.progreso ?? 0, ajuste: prev?.datos?.ajuste });
   plan.progreso = (prev?.datos?.progreso ?? 0) + (+ch.constancia >= 70 ? 1 : 0);
   await api.savePlan(mes, plan);
   listo(plan);

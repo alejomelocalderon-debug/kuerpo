@@ -2,7 +2,7 @@
 {
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const api = window.KAPI, CFG = window.KUERPO, D = window.KDIA, R = window.KPLAN.R;
+const api = window.KAPI, CFG = window.KUERPO, D = window.KDIA, P = window.KPLAN, R = P.R, N = window.KNIVEL;
 const hoy = api.hoyISO();
 const lunes0 = (new Date().getDay() + 6) % 7; // 0 = lunes
 const ic = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
@@ -18,6 +18,8 @@ const poner = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } ca
 
 let S = {};                       // sesión, perfil, plan, registros y medidas
 let pend = { logs: {}, meas: {} }; // lo marcado que aún no sube a la base de datos
+const puede = f => N.puede(S.sub?.plan, f);
+const porSubir = () => Object.keys(pend.logs).length + Object.keys(pend.meas).length + (pend.plan ? 1 : 0);
 let dia = { cups: 0, meals: [false, false, false, false], ex: false, hb: false, mn: false };
 
 // ---------- guardar (primero en el celular, luego en la base de datos) ----------
@@ -30,6 +32,8 @@ const subir = async () => {
   try {
     for (const [d, v] of Object.entries(pend.logs)) { await api.saveLog(d, v.datos, v.puntaje); if (pend.logs[d] === v) delete pend.logs[d]; }
     for (const [d, v] of Object.entries(pend.meas)) { await api.saveMeasure(d, v.peso, v.cintura); if (pend.meas[d] === v) delete pend.meas[d]; }
+    const pl = pend.plan;
+    if (pl) { await api.savePlan(pl.mes, pl); if (pend.plan === pl) delete pend.plan; }
   } catch (e) { ok = false; }
   subiendo = false;
   copiar();
@@ -49,7 +53,18 @@ const guardarDia = () => {
     toast(`Día cumplido. Tu racha va en ${dias(D.racha(S.logs))}`);
   }
 };
+const guardarPlan = p => { S.plan = pend.plan = p; copiar(); subir(); };
 addEventListener('online', subir);
+
+// ---------- lo que abre cada plan ----------
+const CANDADO = {
+  guiado: ['Entreno guiado', 'Serie por serie, con cronómetro y descansos. La pantalla te dice qué sigue.'],
+  mercado: ['Lista de mercado', 'Todo lo que usan tus recetas de la semana, agrupado y listo para ir marcando.'],
+  cambiar: ['Cambiar esta receta', '¿No te gusta un plato? Lo cambias por otro de tu plan con un toque.'],
+  calma: ['Módulo de sueño y estrés', 'Cinco pausas guiadas para dormir mejor y bajar el ritmo, cuando las necesites.'],
+  informe: ['Informe de tus últimos 90 días', 'Qué estás cumpliendo, qué se te dificulta y cuál es tu mejor día de la semana.']
+};
+const candado = f => `<div class="candado"><div><h3>${CANDADO[f][0]}</h3><p>${CANDADO[f][1]}</p></div><a class="btn sm" href="${CFG.MUESTRA ? 'index.html#planes' : 'miembros.html#cuenta'}">Disponible en ${N.planPara(f)}</a></div>`;
 
 // ---------- navegación ----------
 const ir = t => {
@@ -89,7 +104,7 @@ function pintarHoy() {
   const ses = D.sesionDeHoy(pl);
   $('heroEj').className = 'foto' + (dia.ex ? ' hecho' : '');
   $('heroEj').innerHTML = ses
-    ? `<img src="${fotoSes(ses)}" alt=""><strong>${esc(ses.nombre)}</strong><span>${pl.entreno.minutos} min, ${ses.ejercicios.length} ejercicios</span><em>${dia.ex ? ic('ok') + 'Entreno hecho' : ic('play') + 'Entrenar ahora'}</em>`
+    ? `<img src="${fotoSes(ses)}" alt=""><strong>${esc(ses.nombre)}</strong><span>${pl.entreno.minutos} min, ${ses.ejercicios.length} ejercicios</span><em>${dia.ex ? ic('ok') + 'Entreno hecho' : ic('play') + (puede('guiado') ? 'Entrenar ahora' : 'Ver mi rutina')}</em>`
     : `<img src="img/correr.jpg" alt=""><strong>Hoy descansas en movimiento</strong><span>Una caminata de 20 minutos cuenta</span><em>${ic('ok')}${dia.ex ? 'Caminata hecha' : 'Marcar caminata'}</em>`;
   $('heroEj').setAttribute('aria-pressed', dia.ex);
 
@@ -105,7 +120,7 @@ function pintarHoy() {
   $('retos').innerHTML = `<div class="reto"><div><h3>${esc(h.n)}</h3><p>${esc(h.f)}</p><p>¿Día difícil? ${esc(h.m)}</p></div><button class="check" data-k="hb" aria-pressed="${!!dia.hb}" aria-label="Marcar hábito: ${esc(h.n)}">${ic('ok')}</button></div>
     <div class="reto"><div><h3>${esc(m.n)}</h3><p>${esc(m.d)}</p><button class="mini" id="mente">Hacerlo ahora, ${m.min} min</button></div><button class="check" data-k="mn" aria-pressed="${!!dia.mn}" aria-label="Marcar pausa mental: ${esc(m.n)}">${ic('ok')}</button></div>`;
 }
-$('heroEj').addEventListener('click', () => { const s = D.sesionDeHoy(S.plan); if (s && !dia.ex) return entrenar(s); if (s) return ir('entrenar'); dia.ex = !dia.ex; guardarDia(); });
+$('heroEj').addEventListener('click', () => { const s = D.sesionDeHoy(S.plan); if (s && !dia.ex && puede('guiado')) return entrenar(s); if (s) return ir('entrenar'); dia.ex = !dia.ex; guardarDia(); });
 $('aMas').addEventListener('click', () => { if (dia.cups >= S.plan.agua) return toast('Ya completaste tu agua de hoy.'); dia.cups++; guardarDia(); });
 $('aMenos').addEventListener('click', () => { if (dia.cups) { dia.cups--; guardarDia(); } });
 $('comidas').addEventListener('click', e => {
@@ -121,8 +136,8 @@ $('retos').addEventListener('click', e => {
 
 // ---------- pausa mental con guía ----------
 let menteT;
-function mente() {
-  const m = S.plan.mente[D.semana()], resp = /4-7-8/.test(m.n);
+function mente(m = S.plan.mente[D.semana()]) {
+  const resp = /4-7-8/.test(m.n);
   hoja(m.n, `<p>${esc(m.d)}</p><div class="circ" id="circ"><b></b><span></span></div><button class="btn ancho" id="menteOk">Terminé</button>`);
   const c = $('circ'), t0 = Date.now(), total = resp ? 19 * 4 : m.min * 60;
   const FASES = [['Inhala', 4], ['Sostén', 7], ['Exhala', 8]];
@@ -143,6 +158,37 @@ function mente() {
 }
 $('hoja').addEventListener('close', () => clearInterval(menteT));
 
+// ---------- sueño y estrés (Total) ----------
+const CALMA = [
+  { n: 'Respiración 4-7-8', c: 'Para bajar el ritmo antes de dormir', d: 'Inhala 4 segundos, sostén 7, exhala 8. Si te mareas, vuelve a respirar normal.', min: 2 },
+  { n: 'Vaciar la cabeza', c: 'Cuando no paras de pensar en pendientes', d: 'Escribe en papel todo lo que te da vueltas. Al lado de cada cosa, el siguiente paso más pequeño. Lo demás es de mañana.', min: 5 },
+  { n: 'Escaneo del cuerpo', c: 'Cuando sientes el cuerpo tenso', d: 'Boca arriba, recorre tu cuerpo de los pies a la cabeza. Aprieta cada parte unos segundos y suéltala.', min: 5 },
+  { n: 'Cierre del día', c: 'Para empezar tu rutina de sueño', d: 'Baja las luces, deja el celular cargando lejos de la cama y alista lo de mañana. Acuéstate a la misma hora de ayer.', min: 10 },
+  { n: 'Pausa entre tareas', c: 'En medio de un día pesado', d: 'Ponte de pie, suelta los hombros y mira algo lejano. Respira lento por la nariz hasta que termine el tiempo.', min: 1 }
+];
+const pintarCalma = () => { $('calma').innerHTML = puede('calma') ? CALMA.map((m, k) => `<div class="reto"><div><h3>${m.n}</h3><p>${m.c}</p></div><button class="btn sm linea" data-calma="${k}" aria-label="Empezar ${m.n}">${m.min} min</button></div>`).join('') : candado('calma'); };
+$('calma').addEventListener('click', e => { const b = e.target.closest('[data-calma]'); if (b) mente(CALMA[b.dataset.calma]); });
+
+// ---------- ajuste rápido (Impulso y Total) ----------
+const verAjuste = () => { $('ajuste').hidden = !puede('ajuste') || !(CFG.MUESTRA ? S.plan.ajuste?.dia !== hoy : D.tocaAjuste(S.ultimo, S.plan, hoy, N.cadaCuanto(S.sub.plan))); };
+const PREG = [
+  ['esfuerzo', '¿Cómo sientes tus entrenos?', [['facil', 'Muy fáciles'], ['bien', 'Bien'], ['duro', 'Muy duros'], ['dolor', 'Me duele algo']]],
+  ['tiempo', '¿Te alcanza el tiempo para entrenar?', [['si', 'Sí'], ['no', 'No'], ['sobra', 'Me sobra']]],
+  ['hambre', '¿Quedas con hambre después de comer?', [['no', 'No'], ['si', 'Sí']]]
+];
+$('ajuste').addEventListener('click', () => {
+  hoja('Ajusta tu plan', `<form id="fAj">${PREG.map(([k, t, o]) => `<fieldset><legend>${t}</legend><div class="ops">${o.map(([v, x]) => `<label><input type="radio" name="${k}" value="${v}" required>${x}</label>`).join('')}</div></fieldset>`).join('')}<button class="btn ancho">Ajustar mi plan</button></form>`);
+  $('fAj').addEventListener('submit', e => {
+    e.preventDefault();
+    const r = Object.fromEntries(new FormData(e.target));
+    if (r.esfuerzo === 'dolor') return hoja('Primero cuida ese dolor', '<p>Deja de hacer el ejercicio que te molesta y consulta a un profesional de la salud antes de seguir entrenando. Tu racha puede continuar con tu agua, tus comidas y tus hábitos.</p><button class="btn ancho" data-cierra>Entendido</button>');
+    const { plan, dice } = P.ajustar(S.plan, r, hoy);
+    guardarPlan(plan); W = null;
+    pintarHoy(); pintarEntrenar(); pintarComer(); verAjuste();
+    hoja('Tu plan quedó ajustado', `${dice.length ? `<ul>${dice.map(x => `<li>${x}</li>`).join('')}</ul>` : '<p>Vas bien así. Dejamos tu plan como está.</p>'}<button class="btn ancho" data-cierra>Seguir</button>`);
+  });
+});
+
 // ---------- Entrenar ----------
 const sesiones = () => S.plan.entreno.sesiones.filter((s, k, a) => a.findIndex(x => x.clave === s.clave) === k);
 let selSes;
@@ -153,10 +199,10 @@ function pintarEntrenar() {
   $('eDias').textContent = mayus(en.diasSemana.map(d => DN[(d + 6) % 7]).join(', ').replace(/, ([^,]*)$/, ' y $1'));
   $('eTabs').innerHTML = lista.map(x => `<button data-s="${x.clave}" aria-pressed="${x === s}">${esc(x.nombre)}</button>`).join('');
   const sigue = W && W.ses.clave === s.clave && !W.fin;
-  $('eSes').innerHTML = `<button class="foto" data-inicia><img src="${fotoSes(s)}" alt=""><strong>${esc(s.nombre)}</strong><span>${en.minutos} min, ${s.ejercicios.length} ejercicios${deHoy?.clave === s.clave ? ', te toca hoy' : ''}</span><em>${ic('play')}${sigue ? 'Continuar' : 'Empezar'}</em></button>
+  $('eSes').innerHTML = `${puede('guiado') ? `<button class="foto" data-inicia><img src="${fotoSes(s)}" alt=""><strong>${esc(s.nombre)}</strong><span>${en.minutos} min, ${s.ejercicios.length} ejercicios${deHoy?.clave === s.clave ? ', te toca hoy' : ''}</span><em>${ic('play')}${sigue ? 'Continuar' : 'Empezar'}</em></button>` : `<div class="foto baja"><img src="${fotoSes(s)}" alt=""><strong>${esc(s.nombre)}</strong><span>${en.minutos} min, ${s.ejercicios.length} ejercicios${deHoy?.clave === s.clave ? ', te toca hoy' : ''}</span></div>`}
     <ol class="ejs">${s.ejercicios.map(e => `<li><div class="linea"><h3>${esc(e.n)}</h3><span>${e.series > 1 ? e.series + ' × ' : ''}${esc(e.reps)}</span></div><p>${esc(window.KTEC[e.n] ?? '')}</p><a href="${video(e.n)}" target="_blank" rel="noopener">Ver técnica en video</a></li>`).join('')}</ol>
     <div class="bloque" style="padding-top:18px"><p>${esc(en.extra)}</p></div>
-    <div class="accion"><button class="btn linea ancho" data-ya>${dia.ex ? 'Quitar el entreno de hoy' : 'Ya entrené hoy por mi cuenta'}</button></div>`;
+    <div class="accion"><button class="btn linea ancho" data-ya>${dia.ex ? 'Quitar el entreno de hoy' : puede('guiado') ? 'Ya entrené hoy por mi cuenta' : 'Marcar entreno de hoy'}</button></div>${puede('guiado') ? '' : `<div class="bloque">${candado('guiado')}</div>`}`;
   $('eMes').innerHTML = en.semanas.map((x, k) => `<li class="${k === D.semana() ? 'va' : ''}">${esc(x)}</li>`).join('');
 }
 const video = n => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(n + ' técnica correcta');
@@ -244,7 +290,14 @@ $('wPie').addEventListener('click', e => {
 let selDia = lunes0;
 function verReceta(d, k) {
   const r = receta(d, k);
-  hoja(r.n, `<img src="img/${r.img}.jpg" alt=""><h3>Ingredientes</h3><ul>${r.i.split(/,\s*/).map(x => `<li>${esc(mayus(x))}</li>`).join('')}</ul>${r.p ? `<h3>Preparación</h3><p>${esc(r.p)}</p>` : ''}<p class="fino izq">La foto es de referencia.</p>`);
+  hoja(r.n, `<img src="img/${r.img}.jpg" alt=""><h3>Ingredientes</h3><ul>${r.i.split(/,\s*/).map(x => `<li>${esc(mayus(x))}</li>`).join('')}</ul>${r.p ? `<h3>Preparación</h3><p>${esc(r.p)}</p>` : ''}<p class="fino izq">La foto es de referencia.</p>${puede('cambiar') ? '<button class="btn linea ancho" id="otra">Cambiar por otra receta</button>' : candado('cambiar')}`);
+  $('otra')?.addEventListener('click', () => {
+    const p = P.otraReceta(S.plan, baseMenu() + d, k);
+    if (!p) return toast('No hay otra receta para este momento con lo que comes.');
+    guardarPlan(p);
+    $('comidas').innerHTML = ''; pintarHoy(); pintarComer(); pintarMercado();
+    verReceta(d, k); toast('Receta cambiada');
+  });
 }
 function pintarComer() {
   $('cSub').textContent = `Semana ${D.semana() + 1} de 4 de tu plan`;
@@ -263,6 +316,8 @@ document.querySelector('.fichas.dos').addEventListener('click', e => {
 const claveM = () => `${S.id}|${S.plan.mes}|${D.semana()}`;
 let comprado = new Set();
 function pintarMercado() {
+  $('mCab').hidden = !puede('mercado');
+  if (!puede('mercado')) { $('mLista').innerHTML = `<div class="bloque">${candado('mercado')}</div>`; return; }
   const b = baseMenu(), g = window.KMERCADO.lista(S.plan.comidas.slice(b, b + 7), R), total = g.flatMap(x => x.items);
   const van = total.filter(x => comprado.has(x.n)).length;
   $('mT').textContent = `Mercado de la semana: ${van} de ${total.length}`;
@@ -292,7 +347,71 @@ function pintarProgreso() {
   $('calT').textContent = `Tu ${fecha(mes + '-15', { month: 'long' })}`;
   $('cal').innerHTML = DL.map(l => `<div style="aspect-ratio:auto">${l}</div>`).join('') + '<div></div>'.repeat(off) + Array.from({ length: total }, (_, k) => { const p = pt[k + 1] ?? 0; return `<div class="n ${p >= D.META ? 'si' : p > 0 ? 'algo' : ''} ${k + 1 === +hoy.slice(8) ? 'hoy' : ''}" title="${p} %">${k + 1}</div>`; }).join('');
   $('medallas').innerHTML = medallas().map(m => { const si = m.v >= m.n; return `<div class="${si ? '' : 'no'}"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M40 3l9 7 11-2 4 11 11 4-2 11 7 9-7 9 2 11-11 4-4 11-11-2-9 7-9-7-11 2-4-11-11-4 2-11-7-9 7-9-2-11 11-4 4-11 11 2z" transform="translate(0 -3)" fill="${m.c}"/><circle cx="40" cy="40" r="24" fill="#0e1a14"/><text x="40" y="50" text-anchor="middle" font-family="Anton" font-size="26" fill="#fff">${m.n}</text></svg><b>${m.t}</b><span>${si ? 'Ganada' : `Vas en ${m.v}`}</span></div>`; }).join('');
-  pintarPeso();
+  pintarInforme(); pintarPeso();
+}
+
+// ---------- grupo (Dúo, Familia y Empresa) ----------
+const META_G = 20; // días cumplidos por persona para completar el reto del mes
+function pintarGrupo() {
+  const g = S.grupo;
+  $('grupoB').hidden = !g;
+  if (!g) return;
+  const meta = g.con_cuenta * META_G, emp = g.plan === 'empresa';
+  const fila = p => `<li><div><h3>${p.nombre ? esc(p.nombre) : esc(p.email ?? 'Persona invitada')}${p.yo ? ' (tú)' : ''}</h3><p>${!p.cuenta ? 'Aún no crea su cuenta' : p.mes == null ? 'Con cuenta activa' : `${dias(p.mes)} cumplidos este mes`}</p></div>${p.racha != null && p.cuenta ? `<b class="llama"><svg aria-hidden="true"><use href="#fire"/></svg>${p.racha}<span class="oculto"> días de racha</span></b>` : ''}${g.titular && !p.yo ? `<button class="cerrar" data-quita="${esc(p.email)}" aria-label="Quitar a ${esc(p.nombre || p.email)}">${ic('x')}</button>` : ''}</li>`;
+  $('grupo').innerHTML = (g.dias_mes == null ? '<p>El avance del equipo aparece cuando haya 5 personas con cuenta.</p>'
+    : `<p>Reto del mes: ${meta} días cumplidos entre ${emp ? 'todo el equipo' : 'todos'}. Van ${g.dias_mes}.</p><div class="barra"><i style="width:${Math.min(100, g.dias_mes / Math.max(1, meta) * 100)}%"></i></div>`)
+    + `<ol class="gente">${[...g.gente].sort((a, b) => (b.racha ?? -1) - (a.racha ?? -1)).map(fila).join('')}</ol>`
+    + (g.titular ? `<p>${g.personas} de ${g.cupos} cupos usados.</p>${g.personas < g.cupos ? '<button class="btn linea ancho" id="gMas">Agregar persona</button>' : ''}` : '')
+    + `<p class="fino izq">${emp ? 'Nadie de tu empresa ve tus retos, tu racha ni tus datos. Solo se muestra el total del equipo.' : 'Tu grupo ve tu nombre, tu racha y tus días cumplidos. Tu peso, tus comidas y tu entrevista son solo tuyos.'}</p>`;
+}
+const traerGrupo = async () => { if (!CFG.MUESTRA) { S.grupo = await api.grupo(); copiar(); } pintarGrupo(); };
+const ERR_G = { KUERPO_LLENO: 'Ya usaste todos los cupos de tu plan.', KUERPO_YA_TIENE: 'Ese correo ya tiene acceso a Kuerpo.', KUERPO_CORREO: 'Revisa el correo.', KUERPO_NO_TITULAR: 'Solo quien contrató el plan puede agregar personas.' };
+const errG = x => ERR_G[/KUERPO_[A-Z_]+/.exec(x?.message)?.[0]] ?? 'No se pudo guardar. Revisa tu conexión e intenta de nuevo.';
+$('grupo').addEventListener('click', e => {
+  const q = e.target.closest('[data-quita]')?.dataset.quita;
+  if (q) {
+    hoja('Quitar de tu grupo', `<p>${esc(q)} deja de tener acceso a la app. Su progreso queda guardado por si vuelve.</p><button class="btn ancho" id="gNo">Quitar del grupo</button>`);
+    $('gNo').addEventListener('click', async () => {
+      if (CFG.MUESTRA) { $('hoja').close(); return toast('En la demo el grupo no cambia.'); }
+      $('gNo').disabled = true;
+      try { await api.grupoQuitar(q); await traerGrupo(); $('hoja').close(); } catch (x) { $('gNo').disabled = false; toast(errG(x)); }
+    });
+  }
+  if (e.target.closest('#gMas')) {
+    hoja('Agregar persona', '<p>Escribe su correo. Con ese mismo correo crea su cuenta y responde su propia entrevista.</p><form id="gF" novalidate><label for="gC">Correo de la persona</label><input id="gC" type="email" autocomplete="off" style="width:100%"><p class="fino izq" id="gE" role="alert"></p><button class="btn ancho">Agregar</button></form>');
+    $('gF').addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const c = $('gC').value.trim().toLowerCase(), b = $('gF').querySelector('button');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c)) return $('gE').textContent = ERR_G.KUERPO_CORREO;
+      if (CFG.MUESTRA) { $('hoja').close(); return toast('En la demo el grupo no cambia.'); }
+      b.disabled = true;
+      try { await api.grupoAgregar(c); } catch (x) { b.disabled = false; return $('gE').textContent = errG(x); }
+      traerGrupo().catch(() => {});
+      const url = location.origin + location.pathname.replace(/[^/]*$/, '') + 'registro.html', text = `Te agregué a mi plan de Kuerpo. Crea tu cuenta con este correo: ${c}`;
+      hoja('Falta avisarle', `<p>${esc(c)} ya puede crear su cuenta. Mándale el enlace.</p><button class="btn ancho" id="gEnv">Enviar enlace</button>`);
+      $('gEnv').addEventListener('click', async () => {
+        try { if (navigator.share) await navigator.share({ text, url }); else { await navigator.clipboard.writeText(`${text} ${url}`); toast('Mensaje copiado'); } $('hoja').close(); } catch (x) { if (x.name !== 'AbortError') toast('No se pudo compartir. Intenta de nuevo.'); }
+      });
+    });
+  }
+});
+
+function pintarInforme() {
+  if (!puede('informe')) { $('informe').innerHTML = candado('informe'); return; }
+  const L = S.logs.filter(l => l.dia < hoy && l.dia >= api.hoyISO(new Date(Date.now() - 90 * 864e5)));
+  if (L.length < 7) { $('informe').innerHTML = `<p>Con 7 días marcados aparece tu primer informe. Llevas ${L.length}.</p>`; return; }
+  const med = f => Math.round(L.reduce((t, l) => t + f(l.datos ?? {}), 0) / L.length * 100);
+  // el entreno se mide contra los días que pide el plan
+  const semanas = Math.max(1, ((Date.now() - new Date(L.map(l => l.dia).sort()[0] + 'T12:00')) / 864e5) / 7);
+  const pil = [
+    ['Agua', med(d => Math.min(1, (d.cups ?? 0) / S.plan.agua))], ['Comidas', med(d => (d.meals ?? []).filter(Boolean).length / 4)],
+    ['Entreno', Math.min(100, Math.round(L.filter(l => l.datos?.ex).length / (semanas * S.plan.entreno.dias) * 100))], ['Hábitos', med(d => +!!d.hb)], ['Mente', med(d => +!!d.mn)]
+  ];
+  const orden = [...pil].sort((a, b) => b[1] - a[1]), w = DN.map((_, k) => { const x = L.filter(l => (new Date(l.dia + 'T12:00').getDay() + 6) % 7 === k); return x.length ? x.reduce((t, l) => t + l.puntaje, 0) / x.length : 0; });
+  const M = S.meas.filter(m => m.peso && m.dia >= L.map(l => l.dia).sort()[0]), dif = M.length > 1 ? M.at(-1).peso - M[0].peso : null;
+  $('informe').innerHTML = `<p>${dias(L.length)} marcados, ${L.filter(l => l.puntaje >= D.META).length} cumplidos.</p>
+    <dl class="pil">${pil.map(([t, v]) => `<div><dt>${t}</dt><dd><div class="barra"><i style="width:${v}%"></i></div><b>${v} %</b></dd></div>`).join('')}</dl>
+    <p>Lo más firme es ${orden[0][0].toLowerCase()}. Lo que más puede crecer es ${orden.at(-1)[0].toLowerCase()}. Tu mejor día es el ${DN[w.indexOf(Math.max(...w))]}${dif === null ? '.' : ` y tu peso ${Math.abs(dif) < .05 ? 'sigue igual' : `cambió ${dif > 0 ? '+' : '−'}${num(Math.abs(dif))} kg`}.`}</p>`;
 }
 function pintarPeso() {
   const M = S.meas.filter(m => m.peso), g = $('graf');
@@ -366,11 +485,11 @@ document.addEventListener('click', e => {
   if (!e.target.closest('[data-abre="perfil"]')) return;
   hoja(S.nombre, CFG.MUESTRA
     ? '<p>Estás viendo la app con datos de ejemplo. Con tu plan, todo se arma con tus respuestas: tu meta, tus gustos, tu horario y el lugar donde entrenas.</p><a class="btn ancho" href="index.html#planes">Quiero mi plan</a>'
-    : `<p>${S.sub?.plan_nombre ? 'Plan ' + esc(S.sub.plan_nombre) + '. ' : ''}${esc(S.plan.identidad)}</p><div class="enl"><a href="miembros.html#datos">Mis datos</a><a href="encuesta.html">Rehacer mi entrevista</a><a href="miembros.html#cuenta">Estado de cuenta</a><a href="miembros.html#fact">Facturación</a>${api.instalada() ? '' : '<button id="pInstala">Instalar en mi celular</button>'}<button id="salir">Cerrar sesión</button></div>`);
+    : `<p>${S.sub?.plan_nombre ? 'Plan ' + esc(S.sub.plan_nombre) + '. ' : ''}${esc(S.plan.identidad)}</p><div class="enl">${S.grupo ? '<a href="#progreso" data-cierra>Mi grupo</a>' : ''}<a href="miembros.html#datos">Mis datos</a><a href="encuesta.html">Rehacer mi entrevista</a><a href="miembros.html#cuenta">Estado de cuenta</a><a href="miembros.html#fact">Facturación</a>${api.instalada() ? '' : '<button id="pInstala">Instalar en mi celular</button>'}<button id="salir">Cerrar sesión</button></div>`);
   $('pInstala')?.addEventListener('click', instalar);
   $('salir')?.addEventListener('click', async () => {
     await subir();
-    if (Object.keys(pend.logs).length + Object.keys(pend.meas).length && !$('salir').dataset.si) { $('salir').dataset.si = 1; $('salir').textContent = 'Tienes retos sin subir. Toca otra vez para salir sin guardarlos'; return; }
+    if (porSubir() && !$('salir').dataset.si) { $('salir').dataset.si = 1; $('salir').textContent = 'Tienes retos sin subir. Toca otra vez para salir sin guardarlos'; return; }
     try { await api.signOut(); } catch (x) {}
     location.href = 'registro.html#entrar';
   });
@@ -385,7 +504,8 @@ const traer = async () => {
   const [perfil, sub, plan, intake, ultimo, logs, meas] = await Promise.all([api.profile(), api.subscription(), api.plan(), api.intake('inicial'), api.lastIntake(), api.logs(desde), api.measures()]);
   if (!sub || !['activa', 'atrasada'].includes(sub.status)) return { fuera: 'miembros.html#cuenta' };
   if (!intake || ultimo?.riesgo || !plan) return { fuera: 'encuesta.html' };
-  return { id: ses.id, nombre: (perfil?.nombre || ses.email.split('@')[0]).split(' ')[0], sub: { plan_nombre: sub.plan_nombre }, plan: plan.datos, ultimo: { tipo: ultimo.tipo, creada: ultimo.creada }, logs: logs ?? [], meas: (meas ?? []).map(({ dia, peso, cintura }) => ({ dia, peso, cintura })) };
+  const grupo = N.esGrupo(sub.plan) ? await api.grupo().catch(() => null) : null;
+  return { id: ses.id, grupo, nombre: (perfil?.nombre || ses.email.split('@')[0]).split(' ')[0], sub: { plan: sub.plan, plan_nombre: sub.plan_nombre }, plan: plan.datos, ultimo: { tipo: ultimo.tipo, creada: ultimo.creada }, logs: logs ?? [], meas: (meas ?? []).map(({ dia, peso, cintura }) => ({ dia, peso, cintura })) };
 };
 const mezclar = (lista, cambios) => lista.filter(l => !cambios[l.dia]).concat(Object.entries(cambios).map(([d, v]) => ({ dia: d, ...v }))).sort((a, b) => a.dia < b.dia ? -1 : 1);
 
@@ -397,11 +517,21 @@ async function iniciar() {
     const r = await conLimite(traer(), 9000);
     if (r.fuera) { location.replace(r.fuera); return; }
     S = r;
-    if (copia?.S?.id === S.id) pend = copia.pend;
+    if (copia?.S?.id === S.id) {
+      pend = copia.pend;
+      if (pend.plan?.mes === S.plan.mes) S.plan = pend.plan; else delete pend.plan;
+    }
   } catch (e) {
     // Sin internet se abre la última copia, hasta 14 días.
     if (!copia || Date.now() - copia.cuando > 14 * 864e5) throw e;
     ({ S, pend } = copia); sinRed = true;
+  }
+  if (CFG.MUESTRA) {
+    const q = new URLSearchParams(location.search).get('plan');
+    S.sub.plan = N.PLANES[q] ? q : 'impulso';
+    const mes = S.logs.filter(l => l.dia.startsWith(hoy.slice(0, 7)) && l.puntaje >= D.META).length;
+    if (N.esGrupo(q)) S.grupo = window.KMUESTRA.grupo(q, D.racha(S.logs), mes);
+    for (const b of $('demoPlan').children) b.setAttribute('aria-pressed', b.dataset.n === S.sub.plan);
   }
   S.logs = mezclar(S.logs, pend.logs); S.meas = mezclar(S.meas, pend.meas);
   Object.assign(dia, S.logs.find(l => l.dia === hoy)?.datos);
@@ -411,11 +541,13 @@ async function iniciar() {
   $('fecha').textContent = mayus(fecha(hoy, { weekday: 'long', day: 'numeric', month: 'long' }));
   document.querySelectorAll('.av').forEach(a => a.textContent = S.nombre[0].toUpperCase());
   $('checkin').hidden = CFG.MUESTRA || !D.tocaCheckin(S.ultimo, S.plan, hoy);
-  pintarHoy(); pintarEntrenar(); pintarComer(); pintarMercado(); pintarProgreso(); verInstala();
+  pintarHoy(); pintarEntrenar(); pintarComer(); pintarMercado(); pintarProgreso(); pintarGrupo(); pintarCalma(); verAjuste(); verInstala();
   $('carga').hidden = true; $('app').hidden = false; $('sinRed').hidden = !sinRed;
+  if (CFG.MUESTRA) { const b = $('demoPlan').querySelector('[aria-pressed=true]'); $('demoPlan').scrollLeft = b.offsetLeft - 120; }
   ir(location.hash.slice(1) || 'hoy');
-  if (!sinRed) { copiar(); if (Object.keys(pend.logs).length + Object.keys(pend.meas).length) subir(); }
+  if (!sinRed) { copiar(); if (porSubir()) subir(); }
 }
+$('demoPlan').addEventListener('click', e => { const b = e.target.closest('button'); if (b) location.replace(`app.html?demo&plan=${b.dataset.n}${location.hash}`); });
 const arrancar = () => iniciar().catch(e => { console.error(e); $('cargaT').textContent = 'No pudimos cargar tu plan. Revisa tu conexión.'; $('reintentar').hidden = false; });
 $('reintentar').addEventListener('click', () => location.reload());
 
@@ -424,7 +556,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
   if (api.hoyISO() !== hoy && !$('player').open) return location.reload();
   if ($('player').open) despierto();
-  if (Object.keys(pend.logs).length) subir();
+  if (porSubir()) subir();
 });
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 arrancar();

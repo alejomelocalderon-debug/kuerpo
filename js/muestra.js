@@ -21,3 +21,12 @@ window.KMUESTRA = async () => {
   await api.saveLog(hoy, { cups: 3, meals: [true, false, false, false], ex: false, hb: false, mn: false }, 16);
   for (const [n, p] of [[38, 68], [31, 67.6], [24, 67.1], [17, 67.2], [10, 66.5], [3, 66.1]]) await api.saveMeasure(dia(n), p, null);
 };
+
+// Grupo de ejemplo para la demo de Dúo, Familia y Empresa. racha y mes son los de Laura.
+window.KMUESTRA.grupo = (plan, racha, mes) => {
+  const yo = { yo: true, titular: true, cuenta: true, nombre: 'Laura', email: 'laura@ejemplo.com', racha, mes };
+  const otros = [['Andrés', 9, .8], ['Sofía', 15, .95], ['Julián', 2, .5]].map(([nombre, r, k]) => ({ yo: false, titular: false, cuenta: true, nombre, email: `${nombre.normalize('NFD').replace(/[^a-z]/gi, '').toLowerCase()}@ejemplo.com`, racha: r, mes: Math.round(new Date().getDate() * k) }));
+  if (plan === 'empresa') return { plan, titular: true, cupos: 20, personas: 18, con_cuenta: 16, dias_mes: new Date().getDate() * 11, gente: [yo, ...otros.map(({ email }) => ({ yo: false, titular: false, cuenta: true, email }))] };
+  const gente = [yo, ...otros.slice(0, plan === 'duo' ? 1 : 3)];
+  return { plan, titular: true, cupos: plan === 'duo' ? 2 : 5, personas: gente.length, con_cuenta: gente.length, dias_mes: gente.reduce((t, g) => t + g.mes, 0), gente };
+};

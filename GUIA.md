@@ -7,9 +7,11 @@ Tiempo total aproximado: 1 hora. Todo tiene plan gratuito para empezar.
 2. Compra un plan en Hotmart. Hotmart avisa a la base de datos (webhook) y ese correo queda habilitado.
 3. Hotmart la manda a `registro.html`. Ahí crea su cuenta con el mismo correo. Si el correo no ha pagado, el sistema no la deja registrarse.
 4. Responde la entrevista (salud, meta, comida, hábitos). Si hay riesgo, no se genera el plan y se le indica que busque atención profesional.
-5. Su plan del mes aparece al instante en su panel: Mi día, Mi plan, Mi crecimiento, Mis datos, Estado de cuenta y Facturación.
-6. Si cancela o no paga, Hotmart avisa y su plan queda en pausa.
-7. Todos los días a las 7:00 a. m. (hora de Bogotá) llega a info@kunamedios.com un correo con leads y clientes en CSV.
+5. Su plan del mes aparece al instante en la app y en el panel web: Mi día, Mi plan, Mi crecimiento, Mis datos, Estado de cuenta y Facturación.
+6. Lo que ve en la app depende de su plan (`js/niveles.js`). En Dúo, Familia y Empresa, quien paga agrega desde la app los correos de su grupo y cada persona crea su propia cuenta.
+   Empresa no tiene enlace de pago: la fila se crea a mano en `subscriptions` con `plan = 'empresa'` y `cupos` = personas pagadas.
+7. Si cancela o no paga, Hotmart avisa y su plan queda en pausa.
+8. Todos los días a las 7:00 a. m. (hora de Bogotá) llega a info@kunamedios.com un correo con leads y clientes en CSV.
 
 ## Paso 1. GitHub (donde vive la página)
 1. En github.com, crea un repositorio **público** llamado `kuerpo`, vacío y sin README.
