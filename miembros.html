@@ -113,6 +113,8 @@
 <script src="js/api.js"></script>
 <script src="js/plan.js"></script>
 <script src="js/dia.js"></script>
+<script src="js/mueve.js"></script>
+<script src="js/anima.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -204,7 +206,8 @@ const renderPlan = () => {
   }).join('');
   const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
   $('eDias').textContent = `Entrenas ${pl.entreno.diasSemana.map(d => DIAS[d]).join(', ')} · ${pl.entreno.minutos} minutos por sesión · ${{ casa: 'en casa', gym: 'en el gimnasio', parque: 'en el parque' }[pl.entreno.lugar]}`;
-  $('ses').innerHTML = pl.entreno.sesiones.filter((s, k, a) => a.findIndex(x => x.clave === s.clave) === k).map(s => `<h4 style="margin:14px 0 4px">${esc(s.nombre)}</h4>` + s.ejercicios.map(e => `<div class="ex"><div>${esc(e.n)}<br><a class="ref" href="https://www.youtube.com/results?search_query=${encodeURIComponent(e.n + ' técnica correcta')}" target="_blank" rel="noopener">Ver técnica en video ↗</a></div><span>${e.series} × ${esc(e.reps)}<br>descanso ${esc(e.desc)}</span></div>`).join('')).join('');
+  $('ses').innerHTML = pl.entreno.sesiones.filter((s, k, a) => a.findIndex(x => x.clave === s.clave) === k).map(s => `<h4 style="margin:14px 0 4px">${esc(s.nombre)}</h4>` + s.ejercicios.map(e => `<div class="ex"><div class="ani" data-ej="${esc(e.n)}"></div><div>${esc(e.n)}<br>${window.KANIMA.musculos(e.n) ? `<span class="mus">Trabaja ${esc(window.KANIMA.musculos(e.n))}</span><br>` : ''}<a class="ref" href="https://www.youtube.com/results?search_query=${encodeURIComponent(e.n + ' técnica correcta')}" target="_blank" rel="noopener">Ver técnica en video ↗</a></div><span>${e.series} × ${esc(e.reps)}<br>descanso ${esc(e.desc)}</span></div>`).join('')).join('');
+  window.KANIMA.monta($('ses'));
   $('eExtra').textContent = pl.entreno.extra;
   $('sem').innerHTML = pl.entreno.semanas.map((s, k) => `<li${k === semanaDelMes() ? ' style="border-color:var(--flame)"' : ''}>${esc(s)}</li>`).join('');
   $('hab').innerHTML = pl.habitos.map((h, k) => `<li${k === semanaDelMes() ? ' style="border-color:var(--flame)"' : ''}><b>Semana ${h.semana}: ${esc(h.n)}</b><br>${esc(h.f)}<br><span class="mini">Si el día está difícil: ${esc(h.m)} Nunca falles dos días seguidos.</span></li>`).join('');

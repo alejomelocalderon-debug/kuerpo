@@ -11,5 +11,6 @@ Sitio de Kuerpo: landing, registro solo con pago, entrevista inicial, plan mensu
 `app.html` es la app del miembro: se instala desde el navegador (`manifest.webmanifest` + `sw.js`) y abre sin internet con la última copia guardada en el celular. `app.html?demo` la muestra con datos de ejemplo, sin cuenta. En computador el miembro sigue entrando a `miembros.html`.
 
 - Las reglas de puntaje y racha están en `js/dia.js` y las usan la app y el panel.
-- Receta nueva en `js/plan.js`: revisa que sus ingredientes estén en `js/mercado.js`. Ejercicio nuevo: agrega su técnica en `js/tecnica.js`.
+- Receta nueva en `js/plan.js`: revisa que sus ingredientes estén en `js/mercado.js`. Ejercicio nuevo: agrega su técnica en `js/tecnica.js` y su movimiento en `js/mueve.js`.
+- Las figuras de los ejercicios se dibujan en 3D en el celular (`js/anima.js`), sin videos. Si a un ejercicio le falta el movimiento o el equipo no tiene WebGL, se ve solo el texto.
 - Si cambias una foto, fuente o ícono sin cambiarle el nombre, sube la versión `V` en `sw.js`.
