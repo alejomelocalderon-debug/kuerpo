@@ -49,7 +49,7 @@
     <p class="mini" id="demoNote" hidden>Modo demostración: el sitio aún no está conectado a la base de datos, así que la cuenta se guarda solo en este navegador.</p>
   </div>
 </section>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/vendor/supabase-2.121.0.js"></script>
 <script src="js/config.js"></script>
 <script src="js/api.js"></script>
 <script>
@@ -70,7 +70,7 @@ const modo = m => {
 $('seg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) modo(b.dataset.m); });
 const aviso = (t, bad) => { const m = $('msg'); m.className = 'note' + (bad ? ' bad' : ''); m.innerHTML = t; m.hidden = false; };
 
-const ir = async () => { const i = await api.lastIntake(); location.href = i ? 'miembros.html' : 'encuesta.html'; };
+const ir = async () => { const i = await api.lastIntake(); location.href = i ? api.casa() : 'encuesta.html'; };
 
 $('fCrear').addEventListener('submit', async e => {
   e.preventDefault();

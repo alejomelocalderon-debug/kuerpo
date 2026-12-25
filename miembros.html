@@ -25,6 +25,7 @@
     <div class="me"><span class="av" id="avI">K</span><div><b id="meName"></b><br><span style="color:#a9c2b3" id="mePlan"></span></div><button id="out">Salir</button></div>
   </aside>
   <main>
+    <a class="volver" href="app.html">‹ Volver a la app</a>
     <div class="note bad" id="inactiva" hidden style="margin-bottom:16px"></div>
 
     <section data-p="hoy">
@@ -107,10 +108,11 @@
 </div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/vendor/supabase-2.121.0.js"></script>
 <script src="js/config.js"></script>
 <script src="js/api.js"></script>
 <script src="js/plan.js"></script>
+<script src="js/dia.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -138,18 +140,9 @@ $('tabs').addEventListener('click', e => { const b = e.target.closest('button');
 $('out').addEventListener('click', async () => { await api.signOut(); location.href = 'registro.html#entrar'; });
 
 // ---------- Mi día ----------
-const semanaDelMes = () => Math.min(3, Math.floor((new Date().getDate() - 1) / 7));
-const puntaje = d => {
-  const a = Math.min(1, d.cups / (S.plan.agua || 8)), m = d.meals.filter(Boolean).length / 4;
-  return Math.round(a * 25 + m * 25 + (d.ex ? 20 : 0) + (d.hb ? 15 : 0) + (d.mn ? 15 : 0));
-};
-const racha = () => {
-  const ok = new Set(S.logs.filter(l => l.puntaje >= 60).map(l => l.dia));
-  let n = 0, d = new Date();
-  if (!ok.has(api.hoyISO(d))) d.setDate(d.getDate() - 1);
-  while (ok.has(api.hoyISO(d))) { n++; d.setDate(d.getDate() - 1); }
-  return n;
-};
+const semanaDelMes = window.KDIA.semana;
+const puntaje = d => window.KDIA.puntaje(d, S.plan);
+const racha = () => window.KDIA.racha(S.logs);
 let guardarT;
 const guardarDia = () => {
   const p = puntaje(dia);
@@ -186,7 +179,7 @@ $('togs').addEventListener('click', e => { const b = e.target.closest('.tog'); i
 $('wf').addEventListener('submit', async e => {
   e.preventDefault(); const v = +$('wIn').value;
   if (!(v >= 30 && v <= 250)) return toast('Escribe tu peso en kilos.');
-  try { await api.saveMeasure(hoy, v, null); S.meas = S.meas.filter(m => m.dia !== hoy).concat({ dia: hoy, peso: v }); $('wIn').value = ''; toast('Peso guardado'); renderProg(); } catch (x) { toast('No se pudo guardar.'); }
+  try { const cintura = S.meas.find(m => m.dia === hoy)?.cintura ?? null; await api.saveMeasure(hoy, v, cintura); S.meas = S.meas.filter(m => m.dia !== hoy).concat({ dia: hoy, peso: v, cintura }); $('wIn').value = ''; toast('Peso guardado'); renderProg(); } catch (x) { toast('No se pudo guardar.'); }
 });
 
 // ---------- Mi plan ----------
@@ -241,11 +234,7 @@ const renderProg = () => {
   const M = S.meas.filter(m => m.peso), first = M[0], last = M.at(-1);
   const mes = hoy.slice(0, 7), LM = S.logs.filter(l => l.dia.startsWith(mes));
   const cumplidos = LM.filter(l => l.puntaje >= 60).length;
-  let mejor = 0, cur = 0, prev = null;
-  for (const l of [...S.logs].sort((a, b) => a.dia < b.dia ? -1 : 1)) {
-    if (l.puntaje < 60) { cur = 0; prev = null; continue; }
-    const d = new Date(l.dia + 'T12:00'); cur = prev && (d - prev) / 864e5 === 1 ? cur + 1 : 1; prev = d; mejor = Math.max(mejor, cur);
-  }
+  const mejor = window.KDIA.mejorRacha(S.logs);
   const cint = S.meas.filter(m => m.cintura).at(-1);
   $('desde').textContent = S.inicio ? `Desde que empezaste el ${fechaL(S.inicio, { day: 'numeric', month: 'long' })}` : '';
   const K = [
@@ -327,8 +316,7 @@ const nombre = () => { const n = (S.perfil?.nombre || S.email.split('@')[0]).spl
     const dow = (new Date().getDay() + 6) % 7; diaSel = dow;
     $('today').textContent = new Date().toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, c => c.toUpperCase());
     $('ident').textContent = S.plan.identidad;
-    const mensualEsteMes = ultimo?.tipo === 'mensual' && ultimo.creada?.slice(0, 7) === hoy.slice(0, 7);
-    $('checkin').hidden = !((new Date().getDate() >= 25 && !mensualEsteMes) || S.plan.mes < hoy.slice(0, 7));
+    $('checkin').hidden = !window.KDIA.tocaCheckin(ultimo, S.plan, hoy);
     renderHoy(); renderPlan(); renderProg();
   }
   $('load').hidden = true; $('app').hidden = false;

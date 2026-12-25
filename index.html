@@ -131,6 +131,13 @@ nav .btn{min-height:44px;padding:0 18px;background:var(--lime);color:var(--dark)
 .art b{display:block;font-size:12px;color:#5b6b61;font-weight:700;margin-bottom:4px}
 .art ul{margin:0;padding-left:16px}
 .t1{background:#b7f0a6}.t2{background:var(--lime)}.t3{background:#bfe3ff}.t4{background:#ffd0d6}
+.appsec .wrap{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(28px,5vw,72px);align-items:center}
+.appsec dl{margin:22px 0 28px;display:grid;gap:16px}.appsec dt{font-weight:800;font-size:18px}.appsec dd{margin:2px 0 0;color:var(--soft)}
+.appsec .ctas{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.appsec .note{margin:14px 0 0}
+.caps{display:flex;justify-content:center;gap:18px;background:var(--lime);border-radius:36px;padding:36px 20px 0;overflow:hidden}
+.caps img{display:block;width:min(46%,230px);height:auto;border:7px solid var(--dark);border-bottom:0;border-radius:30px 30px 0 0;align-self:flex-end}
+.caps img+img{margin-bottom:-56px}
 .plansec{background:var(--panel)}
 .tabs{display:inline-flex;background:var(--bg);border:2px solid var(--ink);border-radius:999px;padding:4px;margin:8px 0 26px}
 .tabs button{min-height:44px;padding:0 22px;border-radius:999px;border:0;background:transparent;color:var(--ink);font:700 15px Inter,sans-serif;cursor:pointer}
@@ -218,7 +225,7 @@ footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between;
 .duo img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:20px;display:block}
 @media(max-width:960px){.mosaic{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:200px}.menu{grid-template-columns:repeat(2,minmax(0,1fr))}.stage{min-height:460px}}
 @media(max-width:600px){.stage .c2,.stage .c3{display:none}.stage{padding:0 0 30px 20px}.stage .shot{height:380px}.mosaic{grid-auto-rows:160px}.mosaic .w2{grid-column:span 2}.menu{grid-template-columns:minmax(0,1fr)}.stage .shot{width:100%}.stage .phone{margin-left:0;width:62%}.duo{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:960px){.hero .wrap,.panel .wrap{grid-template-columns:minmax(0,1fr)}.kit{grid-template-columns:repeat(2,minmax(0,1fr))}.plans{grid-template-columns:minmax(0,1fr)}.plan.hot{transform:none}.quiz,.faq{grid-template-columns:minmax(0,1fr)}.result{position:static}}
+@media(max-width:960px){.hero .wrap,.panel .wrap,.appsec .wrap{grid-template-columns:minmax(0,1fr)}.kit{grid-template-columns:repeat(2,minmax(0,1fr))}.plans{grid-template-columns:minmax(0,1fr)}.plan.hot{transform:none}.quiz,.faq{grid-template-columns:minmax(0,1fr)}.result{position:static}}
 @media(max-width:700px){nav .links{display:none}nav .btn{margin-left:auto}.route{grid-template-columns:minmax(0,1fr)}.route::before{left:39px;right:auto;top:20px;bottom:20px;width:10px;height:auto;background:repeating-linear-gradient(180deg,var(--flame) 0 26px,transparent 26px 38px)}.stop{display:grid;grid-template-columns:88px minmax(0,1fr);gap:16px;text-align:left;align-items:center}.stop .dot{margin:0}.kit{grid-template-columns:minmax(0,1fr)}.tile{min-height:0}.c1{left:0}.c2{right:0}.chip{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.ticker div{animation:none}.btn{transition:none}}
 </style>
@@ -226,7 +233,7 @@ footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between;
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="fire" viewBox="0 0 40 50"><path d="M20 2c3 9 14 15 14 29a14 14 0 0 1-28 0c0-7 4-11 7-14 0 5 2 8 5 9-2-9 0-17 2-24z" fill="#ff5226"/><path d="M20 22c2 5 7 8 7 14a7 7 0 0 1-14 0c0-4 3-6 4-8 1 3 2 4 3 4-1-4-1-7 0-10z" fill="#e4ff3a"/></symbol></defs></svg>
 
-<nav><div class="wrap"><a class="logo" href="#inicio"><i>K</i>KUERPO</a><div class="links"><a href="#como">Cómo funciona</a><a href="#panel">Tu panel</a><a href="#incluye">Qué recibes</a><a href="#planes">Planes</a><a href="#preguntas">Preguntas</a><a href="blog/">Blog</a><a href="registro.html#entrar" style="opacity:1;font-weight:700">Iniciar sesión</a></div><a class="btn" href="#planes">Empezar</a></div></nav>
+<nav><div class="wrap"><a class="logo" href="#inicio"><i>K</i>KUERPO</a><div class="links"><a href="#como">Cómo funciona</a><a href="#app">La app</a><a href="#incluye">Qué recibes</a><a href="#planes">Planes</a><a href="#preguntas">Preguntas</a><a href="blog/">Blog</a><a href="registro.html#entrar" style="opacity:1;font-weight:700">Iniciar sesión</a></div><a class="btn" href="#planes">Empezar</a></div></nav>
 
 <header class="hero band" id="inicio">
   <div class="big30" aria-hidden="true">30</div>
@@ -307,6 +314,22 @@ footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between;
     <div class="row"><h4>Tu semana <small id="pct"></small></h4><div class="week" id="week"></div></div>
     <p class="tiny">Demostración: así se verá tu panel en la app de miembros. Completa todos los retos y mira subir tu racha.</p>
   </div>
+</div></section>
+
+<section class="band appsec" id="app"><div class="wrap">
+  <div>
+    <h2>Tu plan, ahora en una app</h2>
+    <p class="lead" style="display:block;margin:0;padding:0;border:0">La abres desde el ícono de tu celular y ya sabes qué comer, qué entrenar y cómo va tu racha.</p>
+    <dl>
+      <div><dt>Entreno guiado</dt><dd>Serie por serie, con cronómetro y descansos.</dd></div>
+      <div><dt>Lista de mercado</dt><dd>Se arma sola con las recetas de tu semana.</dd></div>
+      <div><dt>Medallas y racha para compartir</dt><dd>Una imagen lista para tus historias.</dd></div>
+      <div><dt>También sin internet</dt><dd>Marca tus retos donde estés y se guardan al volver la señal.</dd></div>
+    </dl>
+    <div class="ctas"><a class="btn" href="app.html?demo">Probar la app</a><a href="#planes"><b>Ver planes</b></a></div>
+    <p class="note">La demo es gratis y no pide cuenta. La app viene incluida en todos los planes y se instala desde el navegador, en iPhone y Android.</p>
+  </div>
+  <div class="caps"><img src="icons/captura-hoy.jpg" width="780" height="1688" loading="lazy" alt="Pantalla de la app con la racha de 12 días y el entreno de hoy"><img src="icons/captura-entreno.jpg" width="780" height="1688" loading="lazy" alt="Entreno guiado en la app"></div>
 </div></section>
 
 <section class="band" id="incluye"><div class="wrap">
@@ -400,7 +423,7 @@ footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between;
 
 <footer class="band"><div class="wrap"><a class="logo" href="#inicio"><i>K</i>KUERPO</a><span>hola@kuerpo.fit · Bogotá, Colombia</span><span>Pagos procesados por Hotmart</span></div></footer>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/vendor/supabase-2.121.0.js"></script>
 <script src="js/config.js"></script>
 <script src="js/api.js"></script>
 <script>

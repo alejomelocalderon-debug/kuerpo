@@ -1,0 +1,431 @@
+// Kuerpo: la app del miembro (app.html).
+{
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const api = window.KAPI, CFG = window.KUERPO, D = window.KDIA, R = window.KPLAN.R;
+const hoy = api.hoyISO();
+const lunes0 = (new Date().getDay() + 6) % 7; // 0 = lunes
+const ic = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const num = (v, d = 1) => Number(v).toLocaleString('es-CO', { maximumFractionDigits: d });
+const fecha = (s, o) => new Date(s + 'T12:00').toLocaleDateString('es-CO', o);
+const mayus = s => s.replace(/^./, c => c.toUpperCase());
+const dias = n => n === 1 ? '1 día' : n + ' días';
+const DL = ['L', 'M', 'X', 'J', 'V', 'S', 'D'], DN = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+const COM = [['desayuno', 'Desayuno'], ['almuerzo', 'Almuerzo'], ['cena', 'Cena'], ['snack', 'Snack']];
+const toast = t => { $('toast').textContent = t; $('toast').classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => $('toast').classList.remove('on'), 2600); };
+const leer = (k, v) => { try { return JSON.parse(localStorage.getItem(k)) ?? v; } catch (e) { return v; } };
+const poner = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+
+let S = {};                       // sesión, perfil, plan, registros y medidas
+let pend = { logs: {}, meas: {} }; // lo marcado que aún no sube a la base de datos
+let dia = { cups: 0, meals: [false, false, false, false], ex: false, hb: false, mn: false };
+
+// ---------- guardar (primero en el celular, luego en la base de datos) ----------
+const copiar = () => CFG.MUESTRA || poner(api.COPIA, { S, pend, cuando: Date.now() });
+let subiendo = false, otra = false, subirT;
+const subir = async () => {
+  if (subiendo) { otra = true; return; }
+  subiendo = true; otra = false;
+  let ok = true;
+  try {
+    for (const [d, v] of Object.entries(pend.logs)) { await api.saveLog(d, v.datos, v.puntaje); if (pend.logs[d] === v) delete pend.logs[d]; }
+    for (const [d, v] of Object.entries(pend.meas)) { await api.saveMeasure(d, v.peso, v.cintura); if (pend.meas[d] === v) delete pend.meas[d]; }
+  } catch (e) { ok = false; }
+  subiendo = false;
+  copiar();
+  $('sinRed').hidden = ok;
+  if (otra && ok) subir();
+};
+const guardarDia = () => {
+  const antes = D.racha(S.logs), v = { datos: { ...dia, meals: [...dia.meals] }, puntaje: D.puntaje(dia, S.plan) };
+  S.logs = S.logs.filter(l => l.dia !== hoy).concat({ dia: hoy, ...v });
+  pend.logs[hoy] = v;
+  copiar();
+  clearTimeout(subirT); subirT = setTimeout(subir, 500);
+  pintarHoy(); pintarProgreso();
+  if (D.racha(S.logs) > antes) {
+    const c = document.querySelector('.racha'); c.classList.remove('sube'); void c.offsetWidth; c.classList.add('sube');
+    navigator.vibrate?.(60);
+    toast(`Día cumplido. Tu racha va en ${dias(D.racha(S.logs))}`);
+  }
+};
+addEventListener('online', subir);
+
+// ---------- navegación ----------
+const ir = t => {
+  if (!document.querySelector(`section[data-p="${t}"]`)) t = 'hoy';
+  document.querySelectorAll('section[data-p]').forEach(s => s.hidden = s.dataset.p !== t);
+  for (const b of $('nav').children) b.dataset.t === t ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
+  history.replaceState(null, '', '#' + t);
+  scrollTo(0, 0);
+  if (t === 'progreso') pintarPeso();
+};
+$('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) ir(b.dataset.t); });
+addEventListener('hashchange', () => S.plan && ir(location.hash.slice(1)));
+
+const hoja = (titulo, html) => { $('hojaT').textContent = titulo; $('hojaC').innerHTML = html; if (!$('hoja').open) $('hoja').showModal(); $('hoja').scrollTop = 0; };
+for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if (e.target === d && d.id === 'hoja' || e.target.closest('[data-cierra]')) d.close(); });
+
+// ---------- Hoy ----------
+const baseMenu = () => Math.min(21, D.semana() * 7);
+const receta = (d, k) => R[S.plan.comidas[baseMenu() + d][k]];
+const FOTO_S = { A: 'flexiones', B: 'abdominales', T: 'flexiones', P: 'esterilla', C: 'correr' };
+const fotoSes = s => `img/${S.plan.entreno.lugar === 'gym' ? 'mancuernas' : FOTO_S[s?.clave] ?? 'correr'}.jpg`;
+
+function pintarHoy() {
+  const pl = S.plan, p = D.puntaje(dia, pl), n = D.racha(S.logs), mejor = Math.max(D.mejorRacha(S.logs), n), listo = p >= D.META;
+  $('nRacha').textContent = n;
+  $('tRacha').textContent = n === 1 ? 'día de racha' : 'días de racha';
+  $('mRacha').textContent = !n ? 'Hoy es un buen día para empezar' : !listo ? 'Cumple hoy y súmale uno' : n >= mejor ? 'Es tu mejor racha' : `Tu récord es ${dias(mejor)}`;
+  const pt = Object.fromEntries(S.logs.map(l => [l.dia, l.puntaje]));
+  $('semana').innerHTML = DL.map((l, k) => {
+    const d = new Date(); d.setDate(d.getDate() - lunes0 + k);
+    const si = (pt[api.hoyISO(d)] ?? 0) >= D.META;
+    return `<div class="${si ? 'si' : ''}${k === lunes0 ? ' hoy' : ''}" aria-label="${DN[k]}${si ? ', cumplido' : ''}">${l}<i>${si ? ic('ok') : d.getDate()}</i></div>`;
+  }).join('');
+  $('barra').style.width = p + '%';
+  $('metaT').textContent = p >= 100 ? 'Día perfecto: cumpliste todo.' : listo ? `Llevas ${p} %. Tu racha está a salvo por hoy.` : `Llevas ${p} %. Con ${D.META} % cuidas tu racha.`;
+
+  const ses = D.sesionDeHoy(pl);
+  $('heroEj').className = 'foto' + (dia.ex ? ' hecho' : '');
+  $('heroEj').innerHTML = ses
+    ? `<img src="${fotoSes(ses)}" alt=""><strong>${esc(ses.nombre)}</strong><span>${pl.entreno.minutos} min, ${ses.ejercicios.length} ejercicios</span><em>${dia.ex ? ic('ok') + 'Entreno hecho' : ic('play') + 'Entrenar ahora'}</em>`
+    : `<img src="img/correr.jpg" alt=""><strong>Hoy descansas en movimiento</strong><span>Una caminata de 20 minutos cuenta</span><em>${ic('ok')}${dia.ex ? 'Caminata hecha' : 'Marcar caminata'}</em>`;
+  $('heroEj').setAttribute('aria-pressed', dia.ex);
+
+  $('aguaT').textContent = `${dia.cups} de ${pl.agua} vasos`;
+  if ($('vasos').children.length !== pl.agua) $('vasos').innerHTML = '<i></i>'.repeat(pl.agua);
+  [...$('vasos').children].forEach((v, k) => v.classList.toggle('si', k < dia.cups));
+
+  $('comT').textContent = `${dia.meals.filter(Boolean).length} de 4`;
+  if (!$('comidas').children.length) $('comidas').innerHTML = COM.map(([k, t], j) => { const r = receta(lunes0, k); return `<div class="comida"><button class="ver" data-r="${k}"><img src="img/${r.img}.jpg" alt=""><span>${t}</span><h3>${esc(r.n)}</h3></button><button class="marca" data-m="${j}">${ic('ok')}<span></span></button></div>`; }).join('');
+  $('comidas').querySelectorAll('.marca').forEach((b, j) => { b.setAttribute('aria-pressed', !!dia.meals[j]); b.lastChild.textContent = dia.meals[j] ? 'Hecho' : 'Marcar'; b.setAttribute('aria-label', `${COM[j][1]} con plato modelo`); });
+
+  const w = D.semana(), h = pl.habitos[w], m = pl.mente[w];
+  $('retos').innerHTML = `<div class="reto"><div><h3>${esc(h.n)}</h3><p>${esc(h.f)}</p><p>¿Día difícil? ${esc(h.m)}</p></div><button class="check" data-k="hb" aria-pressed="${!!dia.hb}" aria-label="Marcar hábito: ${esc(h.n)}">${ic('ok')}</button></div>
+    <div class="reto"><div><h3>${esc(m.n)}</h3><p>${esc(m.d)}</p><button class="mini" id="mente">Hacerlo ahora, ${m.min} min</button></div><button class="check" data-k="mn" aria-pressed="${!!dia.mn}" aria-label="Marcar pausa mental: ${esc(m.n)}">${ic('ok')}</button></div>`;
+}
+$('heroEj').addEventListener('click', () => { const s = D.sesionDeHoy(S.plan); if (s && !dia.ex) return entrenar(s); if (s) return ir('entrenar'); dia.ex = !dia.ex; guardarDia(); });
+$('aMas').addEventListener('click', () => { if (dia.cups >= S.plan.agua) return toast('Ya completaste tu agua de hoy.'); dia.cups++; guardarDia(); });
+$('aMenos').addEventListener('click', () => { if (dia.cups) { dia.cups--; guardarDia(); } });
+$('comidas').addEventListener('click', e => {
+  const m = e.target.closest('.marca'), v = e.target.closest('.ver');
+  if (m) { dia.meals[+m.dataset.m] = !dia.meals[+m.dataset.m]; guardarDia(); }
+  if (v) verReceta(lunes0, v.dataset.r);
+});
+$('retos').addEventListener('click', e => {
+  const c = e.target.closest('.check');
+  if (c) { const k = c.dataset.k; dia[k] = !dia[k]; guardarDia(); $('retos').querySelector(`[data-k="${k}"]`).focus({ preventScroll: true }); }
+  if (e.target.closest('#mente')) mente();
+});
+
+// ---------- pausa mental con guía ----------
+let menteT;
+function mente() {
+  const m = S.plan.mente[D.semana()], resp = /4-7-8/.test(m.n);
+  hoja(m.n, `<p>${esc(m.d)}</p><div class="circ" id="circ"><b></b><span></span></div><button class="btn ancho" id="menteOk">Terminé</button>`);
+  const c = $('circ'), t0 = Date.now(), total = resp ? 19 * 4 : m.min * 60;
+  const FASES = [['Inhala', 4], ['Sostén', 7], ['Exhala', 8]];
+  const fin = () => { clearInterval(menteT); $('hoja').close(); if (!dia.mn) { dia.mn = true; guardarDia(); } toast('Pausa hecha. Bien por ti.'); };
+  const tic = () => {
+    const s = Math.floor((Date.now() - t0) / 1000);
+    if (s >= total) return fin();
+    if (!resp) { c.children[0].textContent = reloj(total - s); c.children[1].textContent = 'sin afán'; return; }
+    let r = s % 19, f = 0;
+    while (r >= FASES[f][1]) r -= FASES[f++][1];
+    c.children[0].textContent = FASES[f][1] - r;
+    c.children[1].textContent = FASES[f][0];
+    c.style.transition = `transform ${FASES[f][1]}s linear`;
+    c.style.transform = `scale(${f === 2 ? .72 : 1.06})`;
+  };
+  clearInterval(menteT); menteT = setInterval(tic, 250); tic();
+  $('menteOk').addEventListener('click', fin);
+}
+$('hoja').addEventListener('close', () => clearInterval(menteT));
+
+// ---------- Entrenar ----------
+const sesiones = () => S.plan.entreno.sesiones.filter((s, k, a) => a.findIndex(x => x.clave === s.clave) === k);
+let selSes;
+function pintarEntrenar() {
+  const en = S.plan.entreno, deHoy = D.sesionDeHoy(S.plan), lista = sesiones();
+  selSes ??= deHoy?.clave ?? lista[0].clave;
+  const s = lista.find(x => x.clave === selSes);
+  $('eDias').textContent = mayus(en.diasSemana.map(d => DN[(d + 6) % 7]).join(', ').replace(/, ([^,]*)$/, ' y $1'));
+  $('eTabs').innerHTML = lista.map(x => `<button data-s="${x.clave}" aria-pressed="${x === s}">${esc(x.nombre)}</button>`).join('');
+  const sigue = W && W.ses.clave === s.clave && !W.fin;
+  $('eSes').innerHTML = `<button class="foto" data-inicia><img src="${fotoSes(s)}" alt=""><strong>${esc(s.nombre)}</strong><span>${en.minutos} min, ${s.ejercicios.length} ejercicios${deHoy?.clave === s.clave ? ', te toca hoy' : ''}</span><em>${ic('play')}${sigue ? 'Continuar' : 'Empezar'}</em></button>
+    <ol class="ejs">${s.ejercicios.map(e => `<li><div class="linea"><h3>${esc(e.n)}</h3><span>${e.series > 1 ? e.series + ' × ' : ''}${esc(e.reps)}</span></div><p>${esc(window.KTEC[e.n] ?? '')}</p><a href="${video(e.n)}" target="_blank" rel="noopener">Ver técnica en video</a></li>`).join('')}</ol>
+    <div class="bloque" style="padding-top:18px"><p>${esc(en.extra)}</p></div>
+    <div class="accion"><button class="btn linea ancho" data-ya>${dia.ex ? 'Quitar el entreno de hoy' : 'Ya entrené hoy por mi cuenta'}</button></div>`;
+  $('eMes').innerHTML = en.semanas.map((x, k) => `<li class="${k === D.semana() ? 'va' : ''}">${esc(x)}</li>`).join('');
+}
+const video = n => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(n + ' técnica correcta');
+$('eTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { selSes = b.dataset.s; pintarEntrenar(); } });
+$('eSes').addEventListener('click', e => {
+  if (e.target.closest('[data-inicia]')) entrenar(sesiones().find(s => s.clave === selSes));
+  if (e.target.closest('[data-ya]')) { dia.ex = !dia.ex; guardarDia(); pintarEntrenar(); }
+});
+
+// ---------- entreno guiado ----------
+let W = null, relojT, bloqueo, audio;
+const reloj = s => s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : String(s);
+// «30 a 45 s» → 45, «8 min» → 480, «12 a 15» → 0 (se cuenta por repeticiones)
+const segundos = t => { const m = /(\d+)\s*min/.exec(t); if (m) return m[1] * 60; const s = /(\d+)\s*s\b/.exec(t); return s ? +s[1] : 0; };
+const pitar = (f = 880, d = .18) => {
+  navigator.vibrate?.(200);
+  if (!audio) return;
+  const o = audio.createOscillator(), g = audio.createGain();
+  o.frequency.value = f; g.gain.setValueAtTime(.25, audio.currentTime); g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + d);
+  o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + d);
+};
+const despierto = async () => { try { bloqueo = await navigator.wakeLock?.request('screen'); } catch (e) {} };
+
+function entrenar(ses) {
+  try { audio ??= new AudioContext(); audio.resume(); } catch (e) {}
+  if (!W || W.fin || W.ses.clave !== ses.clave) {
+    const pasos = [];
+    ses.ejercicios.forEach((e, j) => { for (let k = 1; k <= e.series; k++) pasos.push({ t: 'serie', e, j, k }, { t: 'pausa', s: segundos(e.desc) || 60 }); });
+    pasos.pop();
+    W = { ses, pasos, i: 0, t0: Date.now(), hasta: 0, fin: false };
+  }
+  $('player').showModal(); despierto(); pintarPaso();
+  clearInterval(relojT); relojT = setInterval(ticW, 200);
+}
+$('player').addEventListener('close', () => { clearInterval(relojT); bloqueo?.release(); bloqueo = null; pintarEntrenar(); });
+
+function pintarPaso() {
+  const p = W.pasos[W.i], pl = $('player');
+  pl.className = 'player' + (W.fin ? ' fin' : p.t === 'pausa' ? ' pausa' : '');
+  $('wBar').style.width = (W.fin ? 100 : W.i / W.pasos.length * 100) + '%';
+  if (W.fin) {
+    $('wPaso').textContent = W.ses.nombre;
+    $('wCen').innerHTML = `<h2>Entreno hecho</h2><div class="num">${W.min}<small>min</small></div><p>${W.pasos.filter(x => x.t === 'serie').length} series completas. ${D.racha(S.logs) ? `Tu racha va en ${dias(D.racha(S.logs))}.` : 'Sigue con tu agua y tus comidas para cumplir el día.'}</p>`;
+    $('wPie').innerHTML = '<button class="btn" data-w="cerrar">Volver a mi día</button>';
+    return;
+  }
+  if (p.t === 'pausa') {
+    const sig = W.pasos[W.i + 1];
+    if (!W.hasta) W.hasta = Date.now() + p.s * 1000;
+    $('wPaso').textContent = 'Descansa';
+    $('wCen').innerHTML = `<h2>Descansa</h2><div class="num" id="wNum"></div><p>Sigue: ${esc(sig.e.n)}${sig.e.series > 1 ? `, serie ${sig.k} de ${sig.e.series}` : ''}</p>`;
+    $('wPie').innerHTML = '<button class="btn sec" data-w="mas">+15 s</button><button class="btn" data-w="sigue">Seguir ya</button>';
+  } else {
+    const s = segundos(p.e.reps);
+    $('wPaso').textContent = `Ejercicio ${p.j + 1} de ${W.ses.ejercicios.length}`;
+    $('wCen').innerHTML = `<h2>${esc(p.e.n)}</h2>${p.e.series > 1 ? `<div class="serie" role="img" aria-label="Serie ${p.k} de ${p.e.series}">${Array.from({ length: p.e.series }, (_, k) => `<i class="${k + 1 < p.k ? 'si' : k + 1 === p.k ? 'va' : ''}"></i>`).join('')}</div>` : ''}
+      <div class="num${s ? '' : ' rep'}" id="wNum">${s ? reloj(s) : esc(p.e.reps.replace(' a ', '-'))}${s ? '' : '<small>veces</small>'}</div><p>${esc(window.KTEC[p.e.n] ?? '')}</p><a href="${video(p.e.n)}" target="_blank" rel="noopener">Ver técnica en video</a>`;
+    $('wPie').innerHTML = (W.i ? '<button class="btn sec" data-w="atras">Atrás</button>' : '') + (s && !W.hasta ? '<button class="btn" data-w="crono">Iniciar tiempo</button>' : `<button class="btn" data-w="sigue">${s ? 'Terminé' : 'Serie lista'}</button>`);
+  }
+  ticW();
+}
+function ticW() {
+  if (!W || W.fin || !W.hasta) return;
+  const s = Math.ceil((W.hasta - Date.now()) / 1000);
+  if (s <= 0) { pitar(W.pasos[W.i].t === 'pausa' ? 1100 : 700, .5); return avanzar(1); }
+  if (s <= 3 && W.ult !== s) { W.ult = s; pitar(600, .1); }
+  $('wNum').textContent = reloj(s);
+}
+function avanzar(n) {
+  W.i += n; W.hasta = 0; W.ult = 0;
+  if (W.i < W.pasos.length) return pintarPaso();
+  W.fin = true; W.min = Math.max(1, Math.round((Date.now() - W.t0) / 6e4));
+  dia.ex = true; guardarDia(); pintarPaso();
+}
+$('wPie').addEventListener('click', e => {
+  const a = e.target.closest('button')?.dataset.w;
+  if (a === 'sigue') avanzar(1);
+  if (a === 'atras') avanzar(-2); // salta también la pausa
+  if (a === 'mas') { W.hasta += 15000; W.ult = 0; ticW(); }
+  if (a === 'crono') { W.hasta = Date.now() + segundos(W.pasos[W.i].e.reps) * 1000; pintarPaso(); }
+  if (a === 'cerrar') { $('player').close(); ir('hoy'); }
+});
+
+// ---------- Comer ----------
+let selDia = lunes0;
+function verReceta(d, k) {
+  const r = receta(d, k);
+  hoja(r.n, `<img src="img/${r.img}.jpg" alt=""><h3>Ingredientes</h3><ul>${r.i.split(/,\s*/).map(x => `<li>${esc(mayus(x))}</li>`).join('')}</ul>${r.p ? `<h3>Preparación</h3><p>${esc(r.p)}</p>` : ''}<p class="fino izq">La foto es de referencia.</p>`);
+}
+function pintarComer() {
+  $('cSub').textContent = `Semana ${D.semana() + 1} de 4 de tu plan`;
+  $('cDias').innerHTML = DL.map((l, k) => `<button data-d="${k}" class="${k === lunes0 ? 'es' : ''}" aria-pressed="${k === selDia}" aria-label="${DN[k]}${k === lunes0 ? ', hoy' : ''}">${l}</button>`).join('');
+  $('cPlatos').innerHTML = COM.map(([k, t]) => { const r = receta(selDia, k); return `<button class="plato" data-r="${k}"><img src="img/${r.img}.jpg" alt=""><div><span>${t}</span><h3>${esc(r.n)}</h3></div></button>`; }).join('');
+  const po = S.plan.porciones;
+  $('porc').innerHTML = [['proteina', 'palma', 'palmas', 'proteína'], ['carbohidrato', 'puño', 'puños', 'carbo­hidrato'], ['verdura', 'puño', 'puños', 'verdura'], ['grasa', 'pulgar', 'pulgares', 'grasa']].map(([k, uno, mas, t]) => `<div><b>${num(po[k])}</b><span>${po[k] === 1 ? uno : mas} de ${t}</span></div>`).join('');
+}
+$('cDias').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { selDia = +b.dataset.d; pintarComer(); } });
+$('cPlatos').addEventListener('click', e => { const b = e.target.closest('.plato'); if (b) verReceta(selDia, b.dataset.r); });
+document.querySelector('.fichas.dos').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  for (const x of b.parentNode.children) x.setAttribute('aria-pressed', x === b);
+  $('vMenu').hidden = b.dataset.c !== 'menu'; $('vMercado').hidden = b.dataset.c !== 'mercado';
+});
+const claveM = () => `${S.id}|${S.plan.mes}|${D.semana()}`;
+let comprado = new Set();
+function pintarMercado() {
+  const b = baseMenu(), g = window.KMERCADO.lista(S.plan.comidas.slice(b, b + 7), R), total = g.flatMap(x => x.items);
+  const van = total.filter(x => comprado.has(x.n)).length;
+  $('mT').textContent = `Mercado de la semana: ${van} de ${total.length}`;
+  $('mBar').style.width = van / total.length * 100 + '%';
+  $('mLista').innerHTML = g.map(x => `<div class="grupo"><h3>${x.grupo}</h3>${x.items.map(i => `<button class="item" data-n="${esc(i.n)}" aria-pressed="${comprado.has(i.n)}"><i>${ic('ok')}</i>${esc(i.n)}<span>${i.veces === 1 ? '1 receta' : i.veces + ' recetas'}</span></button>`).join('')}</div>`).join('');
+}
+$('mLista').addEventListener('click', e => {
+  const b = e.target.closest('.item'); if (!b) return;
+  const n = b.dataset.n; comprado.has(n) ? comprado.delete(n) : comprado.add(n);
+  if (!CFG.MUESTRA) poner('kuerpo-mercado', { clave: claveM(), items: [...comprado] });
+  pintarMercado();
+  [...$('mLista').querySelectorAll('.item')].find(x => x.dataset.n === n).focus({ preventScroll: true });
+});
+
+// ---------- Progreso ----------
+function medallas() {
+  const mejor = D.mejorRacha(S.logs), ent = S.logs.filter(l => l.datos?.ex).length, agua = S.logs.filter(l => (l.datos?.cups ?? 0) >= S.plan.agua).length;
+  return [[3, 'Arranque'], [7, 'Una semana'], [14, 'Dos semanas'], [30, 'Un mes'], [60, 'Dos meses'], [100, 'Cien días']].map(([n, t]) => ({ n, t, v: mejor, u: 'días seguidos', c: '#ff5226' }))
+    .concat([1, 10, 25].map(n => ({ n, t: n === 1 ? 'Primer entreno' : `${n} entrenos`, v: ent, u: n === 1 ? 'entreno' : 'entrenos', c: '#e4ff3a' })), [5, 20, 50].map(n => ({ n, t: `${n} días de agua`, v: agua, u: 'días completos', c: '#3fa9ff' })));
+}
+function pintarProgreso() {
+  const mes = hoy.slice(0, 7), LM = S.logs.filter(l => l.dia.startsWith(mes)), n = D.racha(S.logs);
+  $('pSub').textContent = `Has cumplido ${dias(S.logs.filter(l => l.puntaje >= D.META).length)} con Kuerpo`;
+  $('cifras').innerHTML = [[n, n === 1 ? 'día de racha' : 'días de racha'], [Math.max(n, D.mejorRacha(S.logs)), 'tu récord'], [LM.filter(l => l.datos?.ex).length, 'entrenos este mes']].map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join('');
+  const d0 = new Date(mes + '-01T12:00'), off = (d0.getDay() + 6) % 7, total = new Date(d0.getFullYear(), d0.getMonth() + 1, 0).getDate();
+  const pt = Object.fromEntries(LM.map(l => [+l.dia.slice(8), l.puntaje]));
+  $('calT').textContent = `Tu ${fecha(mes + '-15', { month: 'long' })}`;
+  $('cal').innerHTML = DL.map(l => `<div style="aspect-ratio:auto">${l}</div>`).join('') + '<div></div>'.repeat(off) + Array.from({ length: total }, (_, k) => { const p = pt[k + 1] ?? 0; return `<div class="n ${p >= D.META ? 'si' : p > 0 ? 'algo' : ''} ${k + 1 === +hoy.slice(8) ? 'hoy' : ''}" title="${p} %">${k + 1}</div>`; }).join('');
+  $('medallas').innerHTML = medallas().map(m => { const si = m.v >= m.n; return `<div class="${si ? '' : 'no'}"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M40 3l9 7 11-2 4 11 11 4-2 11 7 9-7 9 2 11-11 4-4 11-11-2-9 7-9-7-11 2-4-11-11-4 2-11-7-9 7-9-2-11 11-4 4-11 11 2z" transform="translate(0 -3)" fill="${m.c}"/><circle cx="40" cy="40" r="24" fill="#0e1a14"/><text x="40" y="50" text-anchor="middle" font-family="Anton" font-size="26" fill="#fff">${m.n}</text></svg><b>${m.t}</b><span>${si ? 'Ganada' : `Vas en ${m.v}`}</span></div>`; }).join('');
+  pintarPeso();
+}
+function pintarPeso() {
+  const M = S.meas.filter(m => m.peso), g = $('graf');
+  if (M.length < 2) { g.innerHTML = `<p>${M.length ? `Tu primer registro: ${num(M[0].peso)} kg. Con el segundo verás tu gráfica.` : 'Registra tu peso para empezar tu gráfica.'}</p>`; return; }
+  const w = g.clientWidth, h = 190; if (!w) return;
+  const ys = M.map(m => +m.peso), t = M.map(m => +new Date(m.dia + 'T12:00')), mn = Math.min(...ys), mx = Math.max(...ys), r = Math.max(1, mx - mn);
+  const X = k => 10 + (t[k] - t[0]) / (t.at(-1) - t[0]) * (w - 20), Y = v => 40 + (mx - v) / r * (h - 80);
+  const pts = M.map((m, k) => [X(k), Y(+m.peso)]), cam = pts.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L');
+  const tx = (k, a) => `<text x="${pts[k][0]}" y="${Math.min(pts[k][1], pts[k ? k - 1 : 0][1]) - 14}" text-anchor="${a}" font-weight="700" font-size="16" fill="var(--ink)">${num(ys[k])} kg</text><text x="${pts[k][0]}" y="${h - 4}" text-anchor="${a}" font-size="13" fill="var(--soft)">${fecha(M[k].dia, { day: 'numeric', month: 'short' })}</text>`;
+  g.innerHTML = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Peso de ${num(ys[0])} a ${num(ys.at(-1))} kilos"><path d="M${cam}L${X(M.length - 1)} ${h - 24}L${X(0)} ${h - 24}Z" fill="var(--flame)" opacity=".14"/><path d="M${cam}" fill="none" stroke="var(--flame)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${pts.at(-1)[0]}" cy="${pts.at(-1)[1]}" r="7" fill="var(--flame)"/>${tx(0, 'start')}${tx(M.length - 1, 'end')}</svg>`;
+}
+addEventListener('resize', () => S.plan && pintarPeso());
+$('fPeso').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = +$('peso').value.trim().replace(',', '.');
+  if (!(v >= 30 && v <= 250)) return toast('Escribe tu peso en kilos, por ejemplo 64,5.');
+  const m = { peso: v, cintura: S.meas.find(x => x.dia === hoy)?.cintura ?? null };
+  S.meas = S.meas.filter(x => x.dia !== hoy).concat({ dia: hoy, ...m });
+  pend.meas[hoy] = m; copiar(); subir();
+  $('peso').value = ''; $('peso').blur(); pintarPeso(); toast('Peso guardado');
+});
+
+// ---------- compartir la racha ----------
+async function imagenRacha() {
+  const n = D.racha(S.logs), c = document.createElement('canvas'); c.width = 1080; c.height = 1920;
+  const x = c.getContext('2d');
+  await Promise.all([document.fonts.load('400 100px Anton'), document.fonts.load('700 50px Inter')]);
+  const foto = new Image(); foto.src = 'img/correr.jpg'; await foto.decode();
+  x.fillStyle = '#e4ff3a'; x.fillRect(0, 0, 1080, 1920);
+  const alto = 760, e = Math.max(1080 / foto.width, alto / foto.height);
+  x.save(); x.beginPath(); x.rect(0, 0, 1080, alto); x.clip(); x.drawImage(foto, (1080 - foto.width * e) / 2, (alto - foto.height * e) / 2, foto.width * e, foto.height * e); x.restore();
+  x.save(); x.translate(110, 560); x.scale(6.4, 6.4);
+  x.fillStyle = '#ff5226'; x.fill(new Path2D('M20 2c3 9 14 15 14 29a14 14 0 0 1-28 0c0-7 4-11 7-14 0 5 2 8 5 9-2-9 0-17 2-24z'));
+  x.fillStyle = '#e4ff3a'; x.fill(new Path2D('M20 22c2 5 7 8 7 14a7 7 0 0 1-14 0c0-4 3-6 4-8 1 3 2 4 3 4-1-4-1-7 0-10z')); x.restore();
+  x.fillStyle = '#0e1a14'; x.font = '400 560px Anton'; x.fillText(n, 100, 1400);
+  x.font = '400 120px Anton'; x.fillText(n === 1 ? 'DÍA DE RACHA' : 'DÍAS DE RACHA', 106, 1560);
+  x.font = '600 46px Inter'; x.fillText('Un día a la vez.', 110, 1650);
+  x.font = '400 72px Anton'; x.fillText('KUERPO', 110, 1810);
+  return new Promise(r => c.toBlob(r, 'image/png'));
+}
+$('compartir').addEventListener('click', async () => {
+  if (!D.racha(S.logs)) return toast('Cumple tu primer día y compártelo.');
+  $('compartir').disabled = true;
+  try {
+    const url = location.origin + location.pathname.replace(/[^/]*$/, ''), blob = await imagenRacha(), f = new File([blob], 'mi-racha-kuerpo.png', { type: 'image/png' });
+    if (navigator.canShare?.({ files: [f] })) await navigator.share({ files: [f], text: `Llevo ${dias(D.racha(S.logs))} de racha con Kuerpo. ${url}` });
+    else {
+      const u = URL.createObjectURL(blob);
+      hoja('Tu racha lista para compartir', `<img src="${u}" alt="Imagen de tu racha" style="height:auto;max-height:56dvh;object-fit:contain"><a class="btn ancho" download="mi-racha-kuerpo.png" href="${u}">Guardar imagen</a>`);
+      $('hoja').addEventListener('close', () => URL.revokeObjectURL(u), { once: true });
+    }
+  } catch (e) { if (e.name !== 'AbortError') toast('No se pudo crear la imagen. Intenta de nuevo.'); }
+  $('compartir').disabled = false;
+});
+
+// ---------- perfil e instalación ----------
+let instalador = null;
+const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const verInstala = () => { $('instala').hidden = api.instalada() || CFG.MUESTRA || !!leer('kuerpo-no-instala', false) || !(instalador || ios); };
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); instalador = e; verInstala(); });
+addEventListener('appinstalled', () => { instalador = null; $('instala').hidden = true; toast('Kuerpo quedó en tu celular.'); });
+const instalar = async () => {
+  if (instalador) { $('hoja').close(); instalador.prompt(); await instalador.userChoice; instalador = null; return verInstala(); }
+  hoja('Instala Kuerpo', ios
+    ? '<ol><li>Abre esta página en Safari.</li><li>Toca el botón Compartir, el cuadrado con una flecha hacia arriba.</li><li>Elige «Agregar a inicio» y confirma.</li></ol><p>La primera vez que la abras te pedirá iniciar sesión.</p>'
+    : '<ol><li>Abre esta página en Chrome.</li><li>Toca el menú de los tres puntos.</li><li>Elige «Instalar app» o «Agregar a la pantalla principal».</li></ol>');
+};
+$('bInstala').addEventListener('click', instalar);
+$('noInstala').addEventListener('click', () => { poner('kuerpo-no-instala', true); $('instala').hidden = true; });
+document.addEventListener('click', e => {
+  if (!e.target.closest('[data-abre="perfil"]')) return;
+  hoja(S.nombre, CFG.MUESTRA
+    ? '<p>Estás viendo la app con datos de ejemplo. Con tu plan, todo se arma con tus respuestas: tu meta, tus gustos, tu horario y el lugar donde entrenas.</p><a class="btn ancho" href="index.html#planes">Quiero mi plan</a>'
+    : `<p>${S.sub?.plan_nombre ? 'Plan ' + esc(S.sub.plan_nombre) + '. ' : ''}${esc(S.plan.identidad)}</p><div class="enl"><a href="miembros.html#datos">Mis datos</a><a href="encuesta.html">Rehacer mi entrevista</a><a href="miembros.html#cuenta">Estado de cuenta</a><a href="miembros.html#fact">Facturación</a>${api.instalada() ? '' : '<button id="pInstala">Instalar en mi celular</button>'}<button id="salir">Cerrar sesión</button></div>`);
+  $('pInstala')?.addEventListener('click', instalar);
+  $('salir')?.addEventListener('click', async () => {
+    await subir();
+    if (Object.keys(pend.logs).length + Object.keys(pend.meas).length && !$('salir').dataset.si) { $('salir').dataset.si = 1; $('salir').textContent = 'Tienes retos sin subir. Toca otra vez para salir sin guardarlos'; return; }
+    try { await api.signOut(); } catch (x) {}
+    location.href = 'registro.html#entrar';
+  });
+});
+
+// ---------- inicio ----------
+const conLimite = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('SIN_RED')), ms))]);
+const traer = async () => {
+  const ses = await api.session();
+  if (!ses) return { fuera: 'registro.html#entrar' };
+  const desde = api.hoyISO(new Date(Date.now() - 400 * 864e5));
+  const [perfil, sub, plan, intake, ultimo, logs, meas] = await Promise.all([api.profile(), api.subscription(), api.plan(), api.intake('inicial'), api.lastIntake(), api.logs(desde), api.measures()]);
+  if (!sub || !['activa', 'atrasada'].includes(sub.status)) return { fuera: 'miembros.html#cuenta' };
+  if (!intake || ultimo?.riesgo || !plan) return { fuera: 'encuesta.html' };
+  return { id: ses.id, nombre: (perfil?.nombre || ses.email.split('@')[0]).split(' ')[0], sub: { plan_nombre: sub.plan_nombre }, plan: plan.datos, ultimo: { tipo: ultimo.tipo, creada: ultimo.creada }, logs: logs ?? [], meas: (meas ?? []).map(({ dia, peso, cintura }) => ({ dia, peso, cintura })) };
+};
+const mezclar = (lista, cambios) => lista.filter(l => !cambios[l.dia]).concat(Object.entries(cambios).map(([d, v]) => ({ dia: d, ...v }))).sort((a, b) => a.dia < b.dia ? -1 : 1);
+
+async function iniciar() {
+  if (CFG.MUESTRA) { $('demoBar').hidden = false; await window.KMUESTRA(); }
+  const copia = CFG.MUESTRA ? null : leer(api.COPIA, null);
+  let sinRed = false;
+  try {
+    const r = await conLimite(traer(), 9000);
+    if (r.fuera) { location.replace(r.fuera); return; }
+    S = r;
+    if (copia?.S?.id === S.id) pend = copia.pend;
+  } catch (e) {
+    // Sin internet se abre la última copia, hasta 14 días.
+    if (!copia || Date.now() - copia.cuando > 14 * 864e5) throw e;
+    ({ S, pend } = copia); sinRed = true;
+  }
+  S.logs = mezclar(S.logs, pend.logs); S.meas = mezclar(S.meas, pend.meas);
+  Object.assign(dia, S.logs.find(l => l.dia === hoy)?.datos);
+  const m = leer('kuerpo-mercado', null); if (m?.clave === claveM()) comprado = new Set(m.items);
+
+  $('hola').textContent = `Hola, ${S.nombre}`;
+  $('fecha').textContent = mayus(fecha(hoy, { weekday: 'long', day: 'numeric', month: 'long' }));
+  document.querySelectorAll('.av').forEach(a => a.textContent = S.nombre[0].toUpperCase());
+  $('checkin').hidden = CFG.MUESTRA || !D.tocaCheckin(S.ultimo, S.plan, hoy);
+  pintarHoy(); pintarEntrenar(); pintarComer(); pintarMercado(); pintarProgreso(); verInstala();
+  $('carga').hidden = true; $('app').hidden = false; $('sinRed').hidden = !sinRed;
+  ir(location.hash.slice(1) || 'hoy');
+  if (!sinRed) { copiar(); if (Object.keys(pend.logs).length + Object.keys(pend.meas).length) subir(); }
+}
+const arrancar = () => iniciar().catch(e => { console.error(e); $('cargaT').textContent = 'No pudimos cargar tu plan. Revisa tu conexión.'; $('reintentar').hidden = false; });
+$('reintentar').addEventListener('click', () => location.reload());
+
+// Una app instalada puede quedar abierta varios días: al volver, si cambió la fecha, empieza el día nuevo.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  if (api.hoyISO() !== hoy && !$('player').open) return location.reload();
+  if ($('player').open) despierto();
+  if (Object.keys(pend.logs).length) subir();
+});
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+arrancar();
+}
