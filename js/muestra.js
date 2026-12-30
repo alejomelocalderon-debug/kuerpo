@@ -30,3 +30,22 @@ window.KMUESTRA.grupo = (plan, racha, mes) => {
   const gente = [yo, ...otros.slice(0, plan === 'duo' ? 1 : 3)];
   return { plan, titular: true, cupos: plan === 'duo' ? 2 : 5, personas: gente.length, con_cuenta: gente.length, dias_mes: gente.reduce((t, g) => t + g.mes, 0), gente };
 };
+
+// Recorrido de la demo: qué abre cada plan y en qué parte de la app se ve. [título, qué hace, pestaña, elemento]
+window.KMUESTRA.paseo = plan => {
+  const N = window.KNIVEL, nivel = N.nivel(plan), p = [];
+  if (N.esGrupo(plan)) p.push(plan === 'empresa' ? ['Avance del equipo', 'El total de todos, sin mostrar los datos de nadie en particular', 'progreso', '#grupoB'] : ['Tablero de tu grupo', 'La racha de cada persona y el reto del mes', 'progreso', '#grupoB']);
+  if (nivel >= 3) p.push(['Sueño y estrés', 'Pausas guiadas para dormir mejor y bajar el ritmo', 'hoy', '#calma'], ['Informe de 90 días', 'Qué cumples, qué se te dificulta y tu mejor día', 'progreso', '#informe']);
+  if (nivel >= 2) p.push(['Entreno guiado', 'Serie por serie, con cronómetro y descansos', 'entrenar', '#eSes'], ['Lista de mercado', 'Se arma sola con las recetas de la semana', 'comer', '[data-c=mercado]'],
+    ['Cambiar recetas', 'Toca un plato y cámbialo por otro', 'comer', '[data-c=menu]'], ['Ajustar el plan', nivel >= 3 ? 'Cada semana, con 3 preguntas' : 'Cada 2 semanas, con 3 preguntas', 'hoy', '#ajuste']);
+  if (nivel < 2) p.push(['Rutina con animación 3D', 'Mira cómo se hace cada ejercicio', 'entrenar', '#eSes'], ['Recetas con tus porciones', 'Qué comer cada día, durante 4 semanas', 'comer', '[data-c=menu]'], ['Retos diarios', 'Agua, comidas, entreno y hábitos', 'hoy', '#heroEj'], ['Racha y medallas', 'Cómo va tu mes, listo para compartir', 'progreso', '#cifras']);
+  return p;
+};
+window.KMUESTRA.resumen = {
+  esencial: 'Tu plan completo, los retos diarios y la racha.',
+  impulso: 'Suma entreno guiado, lista de mercado, cambio de recetas y ajustes cada 2 semanas.',
+  total: 'Suma sueño y estrés, el informe de 90 días y ajustes cada semana.',
+  duo: 'Todo lo de Impulso para dos personas, con tablero de rachas.',
+  familia: 'Todo lo de Impulso para hasta 5 personas, con tablero de rachas.',
+  empresa: 'Todo lo de Impulso para cada persona y el avance total del equipo.'
+};

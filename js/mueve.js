@@ -83,6 +83,10 @@ const escalador = k => { // las rodillas van al pecho por turnos
 const plancha = k => { const c = recto(-.015, .155, 8.2 + .5 * k), h = hom(c.p, c.inc); return { ...c, cab: -6, m: par(h[0] + .245, .05, .16), md: par(1, 0, -.1).map((v, i) => [1, 0, i ? -.25 : .25]), codo: par(0, -1, 0), rod: par(0, -1, 0), pie: enPunta(-.07) }; };
 const press = (inc, p, ancho) => k => { const h = hom(p, inc), arr = 1 - k; return { p, inc, cab: 0, m: par(h[0] + va(.02, .1, k), h[1] + va(.53, .13, k), va(.13, .43, paso(k))), md: par(0, 1, 0), codo: par(.25, -1, .7), rod: par(.5, 1, .2), pie: planos(ancho, .2) }; };
 
+// Sentado en una máquina con espaldar
+const SENTADO = { p: [0, .56, 0], inc: -8, cab: 6, rod: par(.4, 1, .1), pie: planos(.4, .15) };
+const asiento = () => [cubo([.04, .445, 0], [.42, .07, .38], 'acolchado'), cubo([-.2, .9, 0], [.08, .72, .34], 'acolchado', -8), tubo([.04, 0, 0], [.04, .42, 0], .04, 'metal'), tubo([-.45, .03, 0], [.3, .03, 0], .03, 'metal'), cubo([-.5, .8, 0], [.16, 1.6, .34], 'goma')];
+
 // ---------- los ejercicios ----------
 const FLEX = { mus: ['pecho', 'tríceps', 'hombros'], T: 3.4, vista: 28 };
 const PIERNA = ['cuádriceps', 'glúteos'], ATRASP = ['glúteos', 'isquiotibiales'];
@@ -183,7 +187,18 @@ const X = {
       const D = .29, A = .17, y0 = .34, s = paso(k, .02, .62), p = [va(-.02, D - .02, paso(k)) - D * k, y0 + .8 + va(0, A, paso(k, .1, .9)) - A * k, 0];
       const der = punta(va(-D, D, s) + .13 - D * k, .09, 46 * (1 - paso(s, 0, .8)), y0 + va(-A, A, paso(s, 0, .7)) + .07 * Math.sin(Math.PI * s) - A * k), h = hom(p, 10), c = Math.cos(Math.PI * k);
       return { p, inc: 10, cab: -4, m: [-1, 1].map(z => { const a = -24 * c * z; return [h[0] + .29 * sen(a) + .26 * sen(a + 50), h[1] - .29 * cos(a) - .26 * cos(a + 50), .22 * z]; }), codo: ATRAS, pie: [punta(.13 - D * k, -.09, 46 * paso(k, .5, 1), y0 - A * k), der] };
-    }, util: (J, k) => Array.from({ length: 6 }, (_, i) => { const n = i - 2, y = Math.max(.01, .34 + .17 * (n - k)), a = Math.max(.01, i === 5 ? k : i === 0 ? 1 - k : 1), x = .29 * (n - k) + .1 + .145 * (i === 5 ? a - 1 : i === 0 ? 1 - a : 0); return cubo([x, y / 2, 0], [.29 * a, y, .85], 'cemento', 0, i === 5 || i === 0); }) }
+    }, util: (J, k) => Array.from({ length: 6 }, (_, i) => { const n = i - 2, y = Math.max(.01, .34 + .17 * (n - k)), a = Math.max(.01, i === 5 ? k : i === 0 ? 1 - k : 1), x = .29 * (n - k) + .1 + .145 * (i === 5 ? a - 1 : i === 0 ? 1 - a : 0); return cubo([x, y / 2, 0], [.29 * a, y, .85], 'cemento', 0, i === 5 || i === 0); }) },
+  // Máquinas y mancuernas para los entrenos según el lugar. Van al final para no cambiar qué figura hace cada ejercicio de arriba.
+  'Press de pecho en máquina': { mus: ['pecho', 'tríceps', 'hombros'], T: 3.4, vista: 44, alto: 12, puno: 1, ritmo: [.36, .1, .42], pose: k => { const h = hom(SENTADO.p, SENTADO.inc); return { ...SENTADO, m: par(h[0] + va(.16, .5, k), h[1] - .08, va(.36, .2, k)), md: par(1, 0, 0), codo: par(-.6, -.35, .8) }; },
+    util: J => [...asiento(), ...J.agarre.flatMap((a, i) => { const z = i ? 1 : -1; return [tubo(mas(a, [0, -.08, 0]), mas(a, [0, .08, 0]), .02, 'goma'), tubo(mas(a, [0, .08, 0]), [-.3, 1.5, .4 * z], .022, 'metal')]; }), tubo([-.3, 1.5, -.42], [-.3, 1.5, .42], .03, 'metal')] },
+  'Press de hombros en máquina': { mus: ['hombros', 'tríceps'], T: 3.4, vista: 44, alto: 12, puno: 1, ritmo: [.36, .1, .42], pose: k => { const h = hom(SENTADO.p, SENTADO.inc); return { ...SENTADO, m: par(h[0] + .1, h[1] + va(.08, .47, k), va(.36, .27, k)), md: par(0, 1, 0), codo: par(.2, -1, .6) }; },
+    util: J => [...asiento(), ...J.agarre.flatMap((a, i) => { const z = i ? 1 : -1; return [tubo(mas(a, [-.09, 0, 0]), mas(a, [.08, 0, 0]), .02, 'goma'), tubo(mas(a, [-.09, 0, 0]), [-.36, 1.0, .4 * z], .022, 'metal')]; }), tubo([-.36, 1, -.42], [-.36, 1, .42], .03, 'metal')] },
+  'Extensión de cuádriceps en máquina': { mus: ['cuádriceps'], T: 3.2, ritmo: [.36, .14, .42], vista: 30, puno: 1, pose: k => { const a = va(-6, 82, k); return { p: [0, .58, 0], inc: -14, cab: 8, m: par(.02, .57, .25), md: par(.3, -1, 0), codo: par(-1, -.1, .4), rod: par(.4, 1, 0), pie: [-1, 1].map(z => ({ a: [.43 + .415 * sen(a), .58 - .415 * cos(a), .09 * z], d: [cos(a), sen(a), 0] })) }; },
+    util: (J, k) => { const a = va(-6, 82, k), o = [.43 + .34 * sen(a) + .085 * cos(a), .58 - .34 * cos(a) + .085 * sen(a), 0]; return [cubo([.1, .465, 0], [.52, .07, .4], 'acolchado'), cubo([-.24, .86, 0], [.08, .66, .36], 'acolchado', -14), ...patas(.08, .44, [0, .15], .4), tubo([o[0], o[1], -.2], [o[0], o[1], .2], .045, 'acolchado'), tubo([.43, .5, -.25], [o[0], o[1], -.25], .02, 'metal'), tubo([o[0], o[1], -.26], [o[0], o[1], -.19], .02, 'metal'), ...[-1, 1].map(z => tubo([-.1, .5, .25 * z], [.12, .5, .25 * z], .018, 'metal')), cubo([-.52, .5, 0], [.16, 1, .28], 'goma')]; } },
+  'Press en el piso con mancuernas': { mus: ['pecho', 'tríceps', 'hombros'], T: 3.4, vista: 44, alto: 18, puno: 1, pose: k => { const p = [0, .11, 0], h = hom(p, -90); return { p, inc: -90, cab: 0, m: par(h[0] + va(.02, .1, k), h[1] + va(.53, .2, k), va(.13, .41, paso(k))), md: par(0, 1, 0), codo: par(.3, -1, .8), rod: par(.2, 1, .1), pie: planos(.43, .13) }; }, util: pesas([0, 0, 1]) },
+  'Remo inclinado con mancuernas': { mus: ['espalda', 'bíceps'], T: 3, vista: 34, ritmo: [.34, .14, .4], puno: 1, pose: k => { const p = [-.2, .81, 0], h = hom(p, 52); return { p, inc: 52, cur: -4, cab: -14, m: par(va(h[0] + .04, .04, k), va(.55, .86, k), .22), md: par(0, -1, 0), codo: par(-1, .5, .3), pie: planos(0, .13) }; }, util: pesas([1, 0, 0]) },
+  'Puente de glúteo con mancuerna': { mus: ATRASP, T: 3.2, ritmo: [.34, .2, .36], vista: 28, puno: 1, pose: k => { const q = puente({})(k), al = va(0, 34, k); return { ...q, m: par(q.p[0] - .2 * sen(al), q.p[1] + .2 * cos(al), .19), md: [-1, 1].map(z => [.2, .1, -z]), codo: par(-.4, 0, .8) }; },
+    util: J => pesa(mas(J.cad.slice(12, 15), J.cad.slice(0, 3), .17), [0, 0, 1], .075) }
 };
 // Alterna una figura de mujer y una de hombre
 Object.keys(X).forEach((n, i) => { X[n] = { ...X[n], ella: i % 2 === 0 }; });

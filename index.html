@@ -133,7 +133,11 @@ nav .btn{min-height:44px;padding:0 18px;background:var(--lime);color:var(--dark)
 .t1{background:#b7f0a6}.t2{background:var(--lime)}.t3{background:#bfe3ff}.t4{background:#ffd0d6}
 .appsec .wrap{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(28px,5vw,72px);align-items:center}
 .appsec dl{margin:22px 0 28px;display:grid;gap:16px}.appsec dt{font-weight:800;font-size:18px}.appsec dd{margin:2px 0 0;color:var(--soft)}
-.appsec .ctas{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.demos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.demos a{display:grid;place-content:center;text-align:center;min-height:64px;border-radius:16px;background:var(--dark);color:#fff;text-decoration:none;font-weight:800;font-size:17px}
+.demos a small{font-weight:600;font-size:13px;color:var(--lime)}
+.demos a:hover{background:var(--lime);color:var(--dark)}.demos a:hover small{color:inherit}
+#demos{font-size:20px;margin:0}
 .appsec .note{margin:14px 0 0}
 .caps{display:flex;justify-content:center;gap:18px;background:var(--lime);border-radius:36px;padding:36px 20px 0;overflow:hidden}
 .caps img{display:block;width:min(46%,230px);height:auto;border:7px solid var(--dark);border-bottom:0;border-radius:30px 30px 0 0;align-self:flex-end}
@@ -154,8 +158,8 @@ nav .btn{min-height:44px;padding:0 18px;background:var(--lime);color:var(--dark)
 .plan li::before{content:"";position:absolute;left:2px;top:14px;width:13px;height:7px;border-left:3px solid var(--leaf);border-bottom:3px solid var(--leaf);transform:rotate(-45deg)}
 .plan.hot li::before{border-color:var(--lime)}
 .plan .btn{width:100%}
-.plan .ver{display:block;text-align:center;padding:14px 0 0;font-weight:700;font-size:15px;color:inherit}
-.plan.hot .btn{background:var(--lime);color:var(--dark)}
+.plan .btn.ver{margin-top:10px;background:transparent;color:inherit;border:2px solid currentColor;font-size:15px;padding:0 12px}
+.plan.hot .btn:not(.ver){background:var(--lime);color:var(--dark)}
 .note{font-size:14px;color:var(--soft);margin-top:18px}
 .quiz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
 form{background:var(--panel);border-radius:24px;padding:24px;display:grid;gap:18px}
@@ -240,7 +244,7 @@ footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between;
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="fire" viewBox="0 0 40 50"><path d="M20 2c3 9 14 15 14 29a14 14 0 0 1-28 0c0-7 4-11 7-14 0 5 2 8 5 9-2-9 0-17 2-24z" fill="#ff5226"/><path d="M20 22c2 5 7 8 7 14a7 7 0 0 1-14 0c0-4 3-6 4-8 1 3 2 4 3 4-1-4-1-7 0-10z" fill="#e4ff3a"/></symbol></defs></svg>
 
-<nav><div class="wrap"><a class="logo" href="#inicio"><i>K</i>KUERPO</a><div class="links"><a href="#como">Cómo funciona</a><a href="#app">La app</a><a href="#incluye">Qué recibes</a><a href="#planes">Planes</a><a href="#preguntas">Preguntas</a><a href="blog/">Blog</a><a href="registro.html#entrar" style="opacity:1;font-weight:700">Iniciar sesión</a></div><a class="btn" href="#planes">Empezar</a></div></nav>
+<nav><div class="wrap"><a class="logo" href="#inicio"><i>K</i>KUERPO</a><div class="links"><a href="#como">Cómo funciona</a><a href="#demos">Demo</a><a href="#incluye">Qué recibes</a><a href="#planes">Planes</a><a href="#preguntas">Preguntas</a><a href="blog/">Blog</a><a href="registro.html#entrar" style="opacity:1;font-weight:700">Iniciar sesión</a></div><a class="btn" href="#planes">Empezar</a></div></nav>
 
 <header class="hero band" id="inicio">
   <div class="big30" aria-hidden="true">30</div>
@@ -248,7 +252,7 @@ footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between;
     <div>
       <h1>Cada día cuenta. <em>Tu racha</em> lo demuestra.</h1>
       <p class="lead">La app con tu plan de alimentación, entrenamiento, hábitos y bienestar emocional, hecho con tus respuestas. Marca tus retos cada día, mira crecer tu racha y estrena plan cada mes según cómo te fue.</p>
-      <div class="ctas"><a class="btn" href="#planes">Ver planes desde USD 9,90</a><a class="btn out" href="#test">Descubre tu plan</a></div>
+      <div class="ctas"><a class="btn" href="#planes">Ver planes desde USD 9,90</a><a class="btn out" href="#demos">Probar la demo</a></div>
       <div class="trust"><span>✓ Acceso inmediato a la app</span><span>✓ Cancela cuando quieras</span><span>✓ Garantía de 7 días</span></div>
     </div>
     <div class="stage">
@@ -333,8 +337,9 @@ footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between;
       <div><dt>Medallas y racha para compartir</dt><dd>Una imagen lista para tus historias.</dd></div>
       <div><dt>También sin internet</dt><dd>Marca tus retos donde estés y se guardan al volver la señal.</dd></div>
     </dl>
-    <div class="ctas"><a class="btn" href="app.html?demo">Probar la app</a><a href="#planes"><b>Ver planes</b></a></div>
-    <p class="note">La demo es gratis y no pide cuenta. Se instala desde el navegador, en iPhone y Android, y también funciona en computador.</p>
+    <h3 id="demos">Prueba la app con cada plan</h3>
+    <div class="demos" id="demoL" role="group" aria-labelledby="demos"></div>
+    <p class="note">Toca un plan para abrir su demo. Es gratis, no pide cuenta y puedes cambiar de plan adentro. Se instala desde el navegador, en iPhone y Android, y también funciona en computador.</p>
   </div>
   <div class="caps"><img src="icons/captura-hoy.jpg" width="780" height="1688" loading="lazy" alt="Pantalla de la app con la racha de 12 días y el entreno de hoy"><img src="icons/captura-entreno.jpg" width="780" height="1688" loading="lazy" alt="Entreno guiado en la app"></div>
 </div></section>
@@ -474,7 +479,8 @@ const IND = [carta('esencial'), carta('impulso', { hot: true }), carta('total')]
 const GRP = [carta('duo', { per: 'por mes · USD 12,45 cada uno' }), carta('familia', { per: 'por mes · hasta 5 personas', hot: true }), carta('empresa', { per: 'por persona al mes · desde 10 personas', from: true, contact: true })];
 const plans = document.getElementById('plans');
 const cop = v => 'USD ' + Number(v).toLocaleString('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const draw = list => { plans.innerHTML = list.map(p => `<article class="plan${p.hot?' hot':''}">${p.hot?'<span class="badge">Recomendado</span>':''}<h3>${p.name}</h3><div class="price">${p.from?'<small>desde </small>':''}${cop(p.price)}</div><div class="per">${p.per}</div><ul>${p.items.map(i => `<li>${i}</li>`).join('')}</ul>${p.contact?'<a class="btn" href="#preguntas">Escríbenos</a>':`<a class="btn" href="${PAY[p.id]}">Quiero ${p.name}</a>`}<a class="ver" href="app.html?demo&plan=${p.id}">Ver la app con ${p.name}</a></article>`).join(''); };
+const draw = list => { plans.innerHTML = list.map(p => `<article class="plan${p.hot?' hot':''}">${p.hot?'<span class="badge">Recomendado</span>':''}<h3>${p.name}</h3><div class="price">${p.from?'<small>desde </small>':''}${cop(p.price)}</div><div class="per">${p.per}</div><ul>${p.items.map(i => `<li>${i}</li>`).join('')}</ul>${p.contact?'<a class="btn" href="#preguntas">Escríbenos</a>':`<a class="btn" href="${PAY[p.id]}">Quiero ${p.name}</a>`}<a class="btn out ver" href="app.html?demo&plan=${p.id}">Probar la demo de ${p.name}</a></article>`).join(''); };
+document.getElementById('demoL').innerHTML = [...IND, ...GRP].map(p => `<a href="app.html?demo&plan=${p.id}">${p.name}<small>Ver demo</small></a>`).join('');
 const ti = document.getElementById('t-ind'), tg = document.getElementById('t-grp');
 const tab = g => { ti.setAttribute('aria-selected', !g); tg.setAttribute('aria-selected', g); draw(g ? GRP : IND); document.getElementById('grpimg').hidden = !g; };
 ti.addEventListener('click', () => tab(false));

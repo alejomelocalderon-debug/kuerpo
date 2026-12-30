@@ -31,7 +31,12 @@
 
 <div class="app" id="app" hidden>
   <p class="aviso" id="sinRed" hidden>Sin conexión. Lo que marques se guarda aquí y se sube cuando vuelva el internet.</p>
-  <div class="aviso demo" id="demoBar" hidden><p>Demo con datos de ejemplo. <a href="index.html#planes">Quiero mi plan</a></p><div class="fichas tres" id="demoPlan" role="group" aria-label="Ver la app con el plan"><button data-n="esencial">Esencial</button><button data-n="impulso">Impulso</button><button data-n="total">Total</button><button data-n="duo">Dúo</button><button data-n="familia">Familia</button><button data-n="empresa">Empresa</button></div></div>
+  <div class="demo" id="demoBar" hidden>
+    <div class="linea"><p><b>Demo: elige un plan y pruébalo</b></p><a href="index.html#planes">Salir</a></div>
+    <div class="demoP" id="demoPlan" role="group" aria-label="Ver la app con el plan"></div>
+    <p id="demoT"></p>
+    <div class="demoB"><button class="btn sm" id="demoVer"></button><a class="btn sm lima" id="demoQ"></a></div>
+  </div>
 
   <main>
     <section data-p="hoy">
