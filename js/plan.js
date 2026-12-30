@@ -60,6 +60,15 @@ const EX = {
   gym:    {empuje:['Press de pecho con mancuernas','Press militar con mancuernas','Press inclinado'], tiron:['Jalón al pecho','Remo en polea baja','Remo con mancuerna'], pierna:['Sentadilla goblet','Prensa de piernas','Zancadas con mancuernas'], cadera:['Peso muerto rumano','Hip thrust','Curl femoral en máquina'], core:['Plancha','Pallof press','Elevación de rodillas'], cardio:['Bicicleta estática','Caminadora inclinada','Remo ergómetro']},
   parque: {empuje:['Flexiones en banca','Fondos en banca','Flexiones en el piso'], tiron:['Remo invertido en barra baja','Dominada asistida con banda','Colgarse de la barra'], pierna:['Sentadilla','Step-up en banca','Zancadas caminando'], cadera:['Puente de glúteo en banca','Peso muerto a una pierna','Saltos al banco bajos'], core:['Plancha','Plancha lateral','Escaladores'], cardio:['Trote suave','Intervalos: 1 min rápido, 2 min suave','Subir escaleras']}
 };
+// Con qué se entrena en cada lugar. La primera opción es la que usa el plan del mes; las demás cambian solo los patrones que nombran.
+const EQUIPO = {
+  casa:   {propio:{}, mancuernas:{empuje:['Press en el piso con mancuernas','Press militar con mancuernas'], tiron:['Remo inclinado con mancuernas'], pierna:['Sentadilla goblet','Zancadas con mancuernas'], cadera:['Puente de glúteo con mancuerna','Peso muerto rumano']}},
+  parque: {barras:{}, propio:{empuje:['Flexiones en el piso','Flexiones con pausa'], tiron:['Superman en el piso'], pierna:['Sentadilla','Zancadas caminando','Zancada atrás'], cadera:['Puente de glúteo','Peso muerto a una pierna','Puente a una pierna']}},
+  gym:    {todo:{},
+    maquinas:{empuje:['Press de pecho en máquina','Press de hombros en máquina'], tiron:['Jalón al pecho','Remo en polea baja'], pierna:['Prensa de piernas','Extensión de cuádriceps en máquina'], cadera:['Curl femoral en máquina'], core:['Pallof press']},
+    pesas:{empuje:['Press de pecho con mancuernas','Press militar con mancuernas','Press inclinado'], tiron:['Remo con mancuerna','Remo inclinado con mancuernas'], pierna:['Sentadilla goblet','Zancadas con mancuernas'], cadera:['Peso muerto rumano','Hip thrust'], core:['Plancha','Plancha lateral','Dead bug']},
+    propio:{empuje:['Flexiones en el piso','Flexiones con pausa'], tiron:['Remo invertido en barra baja','Dominada asistida con banda'], pierna:['Sentadilla','Zancada atrás'], cadera:['Puente de glúteo','Peso muerto a una pierna','Puente a una pierna'], core:['Plancha','Plancha lateral','Elevación de rodillas'], cardio:['Jumping jacks','Mountain climbers','Burpee sin salto']}}
+};
 const SESION = {
   A:['pierna','empuje','tiron','core'], B:['cadera','empuje','tiron','cardio'],
   T:['empuje','tiron','empuje','core'], P:['pierna','cadera','pierna','core'], C:['cardio','core','cardio','cadera']
@@ -227,6 +236,27 @@ function ajustar(plan, r, dia) {
   return { plan: p, dice };
 }
 
+// La sesión de hoy según dónde se entrena, con qué y qué tipo. Conserva series, repeticiones y descansos del plan.
+// hoy = { lugar, equipo, tipo }. giro cambia los ejercicios (la semana del mes); quien empieza se queda con los básicos.
+function paraHoy(plan, hoy, giro = 0) {
+  const en = plan.entreno, lugar = EX[hoy.lugar] ? hoy.lugar : 'casa', tipo = SESION[hoy.tipo] ? hoy.tipo : 'A';
+  const equipo = EQUIPO[lugar][hoy.equipo] ? hoy.equipo : Object.keys(EQUIPO[lugar])[0];
+  const datos = { clave: `${lugar}-${equipo}-${tipo}`, tipo, lugar, equipo, nombre: tipo === 'A' || tipo === 'B' ? 'Cuerpo completo' : NOMBRE_S[tipo] };
+  const suya = en.sesiones.find(s => s.clave === tipo);
+  if (suya && lugar === en.lugar && equipo === Object.keys(EQUIPO[lugar])[0]) return { ...suya, ...datos };
+  const fuerza = en.sesiones.flatMap(s => s.ejercicios).find(e => e.series > 1 && !/ s$/.test(e.reps));
+  const d = { ...DOSIS[plan.objetivo] ?? DOSIS.energia, ...fuerza };
+  const empieza = (d.base ?? d.series) < (DOSIS[plan.objetivo] ?? DOSIS.energia).series, van = new Set();
+  const ejercicios = SESION[tipo].map(pat => {
+    const l = EQUIPO[lugar][equipo][pat] ?? EX[lugar][pat], i = empieza ? 0 : 1 + giro + (tipo === 'B' ? 1 : 0);
+    const n = l.map((_, k) => pick(l, i + k)).find(x => !van.has(x)) ?? pick(l, i);
+    van.add(n);
+    return { n, series: pat === 'cardio' ? 1 : d.series, reps: pat === 'core' ? '30 a 45 s' : pat === 'cardio' ? (en.minutos >= 45 ? '15 min' : '8 min') : d.reps, desc: d.desc };
+  });
+  if (plan.ajuste?.corto) ejercicios.pop();
+  return { ...datos, ejercicios };
+}
+
 // Otra receta para ese momento del día. Solo usa las que ya están en el plan, así respeta lo que la persona no come.
 function otraReceta(plan, d, k) {
   const hay = [...new Set(plan.comidas.map(c => c[k]))].sort((a, b) => a - b), va = plan.comidas[d][k];
@@ -248,5 +278,5 @@ function siguiente(inicial, chequeo, opts = {}) {
   return { respuestas: r, plan: mover(generar(r, { ...opts, progreso }), { series, verdura, corto }) };
 }
 
-window.KPLAN = { R, generar, siguiente, ajustar, otraReceta, riesgo, aguaVasos };
+window.KPLAN = { R, generar, siguiente, ajustar, paraHoy, otraReceta, riesgo, aguaVasos };
 })();
