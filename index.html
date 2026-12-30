@@ -185,6 +185,10 @@ details p{color:var(--soft);margin:10px 0 0;max-width:70ch}
 .cta-end .btn{background:var(--lime);color:var(--dark)}
 .legal{background:var(--panel);font-size:14px;color:var(--soft)}
 .legal strong{color:var(--ink)}
+/* Crédito de KUNA Medios. El logo oficial va como <img> dentro de .kuna, antes del texto; no recrearlo. */
+.kuna{display:inline-flex;align-items:center;gap:.35em;margin:0;font-size:13px}
+.kuna b{font-weight:700}
+.kuna img{height:18px;width:auto;flex:none}
 footer{background:var(--dark);color:#c7d4cb;font-size:14px}
 footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between;align-items:center}
 .shot{position:relative;border-radius:32px;overflow:hidden;box-shadow:18px 22px 0 rgba(14,26,20,.18)}
@@ -424,7 +428,7 @@ footer .wrap{display:flex;gap:24px;flex-wrap:wrap;justify-content:space-between;
   <p>Correo, dominio y datos de Laura son de ejemplo. Fotos de Unsplash, de uso libre, como referencia visual.</p>
 </div></section>
 
-<footer class="band"><div class="wrap"><a class="logo" href="#inicio"><i>K</i>KUERPO</a><span>info@kunamedios.com · Bogotá, Colombia</span><span>Pagos procesados por Hotmart</span></div></footer>
+<footer class="band"><div class="wrap"><a class="logo" href="#inicio"><i>K</i>KUERPO</a><span>info@kunamedios.com · Bogotá, Colombia</span><span>Pagos procesados por Hotmart</span><span class="kuna">Producto creado por <b>KUNA Medios</b></span></div></footer>
 
 <script src="js/vendor/supabase-2.121.0.js"></script>
 <script src="js/config.js"></script>
