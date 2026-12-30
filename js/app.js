@@ -64,7 +64,7 @@ const CANDADO = {
   calma: ['Módulo de sueño y estrés', 'Cinco pausas guiadas para dormir mejor y bajar el ritmo, cuando las necesites.'],
   informe: ['Informe de tus últimos 90 días', 'Qué estás cumpliendo, qué se te dificulta y cuál es tu mejor día de la semana.']
 };
-const candado = f => `<div class="candado"><div><h3>${CANDADO[f][0]}</h3><p>${CANDADO[f][1]}</p></div><a class="btn sm" href="${CFG.MUESTRA ? 'index.html#planes' : 'miembros.html#cuenta'}">Disponible en ${N.planPara(f)}</a></div>`;
+const candado = f => `<div class="candado"><div><h3>${CANDADO[f][0]}</h3><p>${CANDADO[f][1]}</p></div>${CFG.MUESTRA ? `<button class="btn sm" data-demo="${N.planPara(f).toLowerCase()}">Probarlo en ${N.planPara(f)}</button>` : `<a class="btn sm" href="miembros.html#cuenta">Disponible en ${N.planPara(f)}</a>`}</div>`;
 
 // ---------- navegación ----------
 const ir = t => {
@@ -536,7 +536,7 @@ async function iniciar() {
     S.sub.plan = N.PLANES[q] ? q : 'impulso';
     const mes = S.logs.filter(l => l.dia.startsWith(hoy.slice(0, 7)) && l.puntaje >= D.META).length;
     if (N.esGrupo(q)) S.grupo = window.KMUESTRA.grupo(q, D.racha(S.logs), mes);
-    for (const b of $('demoPlan').children) b.setAttribute('aria-pressed', b.dataset.n === S.sub.plan);
+    pintarDemo();
   }
   S.logs = mezclar(S.logs, pend.logs); S.meas = mezclar(S.meas, pend.meas);
   Object.assign(dia, S.logs.find(l => l.dia === hoy)?.datos);
@@ -548,11 +548,31 @@ async function iniciar() {
   $('checkin').hidden = CFG.MUESTRA || !D.tocaCheckin(S.ultimo, S.plan, hoy);
   pintarHoy(); pintarEntrenar(); pintarComer(); pintarMercado(); pintarProgreso(); pintarGrupo(); pintarCalma(); verAjuste(); verInstala();
   $('carga').hidden = true; $('app').hidden = false; $('sinRed').hidden = !sinRed;
-  if (CFG.MUESTRA) { const b = $('demoPlan').querySelector('[aria-pressed=true]'); $('demoPlan').scrollLeft = b.offsetLeft - 120; }
   ir(location.hash.slice(1) || 'hoy');
   if (!sinRed) { copiar(); if (porSubir()) subir(); }
 }
-$('demoPlan').addEventListener('click', e => { const b = e.target.closest('button'); if (b) location.replace(`app.html?demo&plan=${b.dataset.n}${location.hash}`); });
+// ---------- demo: cambiar de plan y recorrer lo que abre cada uno ----------
+const pintarDemo = () => {
+  const id = S.sub.plan, p = N.PLANES[id], M = window.KMUESTRA;
+  $('demoPlan').innerHTML = Object.entries(N.PLANES).map(([k, x]) => `<button data-demo="${k}" aria-pressed="${k === id}">${x.nombre}</button>`).join('');
+  $('demoT').textContent = M.resumen[id];
+  $('demoVer').textContent = 'Ver funciones';
+  $('demoQ').textContent = id === 'empresa' ? 'Escríbenos' : `Quiero ${p.nombre}`;
+  $('demoQ').href = id === 'empresa' ? `mailto:${CFG.CONTACTO}` : CFG.PAY[id];
+};
+$('demoVer').addEventListener('click', () => {
+  const p = N.PLANES[S.sub.plan], precio = p.precio.toLocaleString('es-CO', { minimumFractionDigits: 2 });
+  hoja(p.nombre, `<p>${S.sub.plan === 'empresa' ? `Desde USD ${precio} al mes por persona` : `USD ${precio} al mes`}. Toca una función para verla en la app.</p>${window.KMUESTRA.paseo(S.sub.plan).map((x, k) => `<button class="paseo" data-paseo="${k}"><b>${x[0]}</b><span>${x[1]}</span></button>`).join('')}`);
+});
+document.addEventListener('click', e => {
+  const d = e.target.closest('[data-demo]'), k = e.target.closest('[data-paseo]');
+  if (d && CFG.MUESTRA) location.replace(`app.html?demo&plan=${d.dataset.demo}${location.hash}`);
+  if (!k) return;
+  const [, , t, donde] = window.KMUESTRA.paseo(S.sub.plan)[k.dataset.paseo], el = document.querySelector(donde);
+  $('hoja').close(); ir(t);
+  if (el.dataset.c) el.click();
+  (el.closest('.bloque') || el).scrollIntoView({ block: el.dataset.c || donde === '#eSes' ? 'start' : 'center' });
+});
 const arrancar = () => iniciar().catch(e => { console.error(e); $('cargaT').textContent = 'No pudimos cargar tu plan. Revisa tu conexión.'; $('reintentar').hidden = false; });
 $('reintentar').addEventListener('click', () => location.reload());
 
