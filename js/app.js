@@ -85,7 +85,9 @@ for (const d of document.querySelectorAll('dialog')) d.addEventListener('click',
 const baseMenu = () => Math.min(21, D.semana() * 7);
 const receta = (d, k) => R[S.plan.comidas[baseMenu() + d][k]];
 const FOTO_S = { A: 'flexiones', B: 'abdominales', T: 'flexiones', P: 'esterilla', C: 'correr' };
-const fotoSes = s => `img/${S.plan.entreno.lugar === 'gym' ? 'mancuernas' : FOTO_S[s?.clave] ?? 'correr'}.jpg`;
+const fotoSes = s => `img/${(s?.lugar ?? S.plan.entreno.lugar) === 'gym' ? 'mancuernas' : FOTO_S[s?.tipo ?? s?.clave] ?? 'correr'}.jpg`;
+// Lo que respondió antes de entrenar (dia.en) manda sobre la sesión del plan
+const sesHoy = () => dia.en ? P.paraHoy(S.plan, dia.en, D.semana()) : D.sesionDeHoy(S.plan);
 
 function pintarHoy() {
   const pl = S.plan, p = D.puntaje(dia, pl), n = D.racha(S.logs), mejor = Math.max(D.mejorRacha(S.logs), n), listo = p >= D.META;
@@ -101,10 +103,10 @@ function pintarHoy() {
   $('barra').style.width = p + '%';
   $('metaT').textContent = p >= 100 ? 'Día perfecto: cumpliste todo.' : listo ? `Llevas ${p} %. Tu racha está a salvo por hoy.` : `Llevas ${p} %. Con ${D.META} % cuidas tu racha.`;
 
-  const ses = D.sesionDeHoy(pl);
+  const ses = sesHoy();
   $('heroEj').className = 'foto' + (dia.ex ? ' hecho' : '');
   $('heroEj').innerHTML = ses
-    ? `<img src="${fotoSes(ses)}" alt=""><strong>${esc(ses.nombre)}</strong><span>${pl.entreno.minutos} min, ${ses.ejercicios.length} ejercicios</span><em>${dia.ex ? ic('ok') + 'Entreno hecho' : ic('play') + (puede('guiado') ? 'Entrenar ahora' : 'Ver mi rutina')}</em>`
+    ? `<img src="${fotoSes(ses)}" alt=""><strong>${esc(ses.nombre)}</strong><span>${dia.en ? donde(dia.en) + ', ' : ''}${pl.entreno.minutos} min, ${ses.ejercicios.length} ejercicios</span><em>${dia.ex ? ic('ok') + 'Entreno hecho' : ic('play') + (puede('guiado') ? 'Entrenar ahora' : 'Ver mi rutina')}</em>`
     : `<img src="img/correr.jpg" alt=""><strong>Hoy descansas en movimiento</strong><span>Una caminata de 20 minutos cuenta</span><em>${ic('ok')}${dia.ex ? 'Caminata hecha' : 'Marcar caminata'}</em>`;
   $('heroEj').setAttribute('aria-pressed', dia.ex);
 
@@ -120,7 +122,7 @@ function pintarHoy() {
   $('retos').innerHTML = `<div class="reto"><div><h3>${esc(h.n)}</h3><p>${esc(h.f)}</p><p>¿Día difícil? ${esc(h.m)}</p></div><button class="check" data-k="hb" aria-pressed="${!!dia.hb}" aria-label="Marcar hábito: ${esc(h.n)}">${ic('ok')}</button></div>
     <div class="reto"><div><h3>${esc(m.n)}</h3><p>${esc(m.d)}</p><button class="mini" id="mente">Hacerlo ahora, ${m.min} min</button></div><button class="check" data-k="mn" aria-pressed="${!!dia.mn}" aria-label="Marcar pausa mental: ${esc(m.n)}">${ic('ok')}</button></div>`;
 }
-$('heroEj').addEventListener('click', () => { const s = D.sesionDeHoy(S.plan); if (s && !dia.ex && puede('guiado')) return entrenar(s); if (s) return ir('entrenar'); dia.ex = !dia.ex; guardarDia(); });
+$('heroEj').addEventListener('click', () => { const s = sesHoy(); if (s && !dia.ex && !dia.en) return preguntar(); if (s && !dia.ex && puede('guiado')) return entrenar(s); if (s) return ir('entrenar'); dia.ex = !dia.ex; guardarDia(); });
 $('aMas').addEventListener('click', () => { if (dia.cups >= S.plan.agua) return toast('Ya completaste tu agua de hoy.'); dia.cups++; guardarDia(); });
 $('aMenos').addEventListener('click', () => { if (dia.cups) { dia.cups--; guardarDia(); } });
 $('comidas').addEventListener('click', e => {
@@ -189,17 +191,51 @@ $('ajuste').addEventListener('click', () => {
   });
 });
 
+// ---------- antes de entrenar: dónde, con qué y qué tipo ----------
+const LUGAR = { casa: ['En casa', 'En la sala, el patio o tu cuarto', 'esterilla'], parque: ['En la calle o el parque', 'Al aire libre', 'correr'], gym: ['En el gimnasio', 'Con sus máquinas y pesas', 'mancuernas'] };
+const EQUIPO = {
+  casa: { propio: ['Con mi propio peso', 'El piso, una silla y una mochila'], mancuernas: ['Con mancuernas', 'Un par es suficiente'] },
+  parque: { barras: ['Con barras y bancas', 'Las del parque'], propio: ['Con mi propio peso', 'Solo necesitas el piso'] },
+  gym: { maquinas: ['Con máquinas', 'Guían el movimiento'], pesas: ['Con pesas', 'Mancuernas y banca'], propio: ['Con mi propio peso', 'Barra y piso'], todo: ['De todo un poco', 'Máquinas, pesas y tu propio peso'] }
+};
+const TIPO = { A: ['Cuerpo completo', 'Un poco de todo'], T: ['Torso', 'Pecho, espalda, hombros y brazos'], P: ['Pierna y glúteo', 'Fuerza de la cintura para abajo'], C: ['Cardio y core', 'Corazón y abdomen'] };
+const donde = e => `${LUGAR[e.lugar][0]}, ${EQUIPO[e.lugar][e.equipo][0].toLowerCase()}`;
+function preguntar(tipo) {
+  const ult = dia.en ?? [...S.logs].sort((a, b) => a.dia < b.dia ? 1 : -1).find(l => l.datos?.en)?.datos.en;
+  const toca = tipo ?? D.sesionDeHoy(S.plan)?.clave, r = {};
+  const PASOS = [
+    ['lugar', '¿Dónde vas a entrenar?', () => LUGAR, () => ult?.lugar ?? S.plan.entreno.lugar, ult ? 'La última vez' : 'El de tu plan'],
+    ['equipo', '¿Con qué vas a entrenar?', () => EQUIPO[r.lugar], () => ult?.lugar === r.lugar ? ult.equipo : null, 'La última vez'],
+    ['tipo', '¿Qué tipo de entrenamiento?', () => TIPO, () => toca === 'B' ? 'A' : toca, tipo ? 'La que elegiste' : 'Te toca hoy']
+  ];
+  const ver = i => {
+    const [k, t, ops, marca, nota] = PASOS[i];
+    hoja(t, `<div class="elige">${Object.entries(ops()).map(([v, [a, b, f]]) => `<button data-v="${v}">${f ? `<img src="img/${f}.jpg" alt="">` : ''}<span><b>${a}</b>${b}</span>${marca() === v ? `<i>${nota}</i>` : ''}</button>`).join('')}</div><div class="linea pie"><span>Pregunta ${i + 1} de 3</span>${i ? '<button class="btn sm linea" id="qAtras">Atrás</button>' : ''}</div>`);
+    const l = document.querySelector('.elige');
+    if (i) l.firstChild.focus({ preventScroll: true });
+    $('qAtras')?.addEventListener('click', () => ver(i - 1));
+    l.addEventListener('click', e => {
+      const v = e.target.closest('button')?.dataset.v; if (!v) return;
+      r[k] = k === 'tipo' && v === 'A' && toca === 'B' ? 'B' : v;
+      if (PASOS[i + 1]) return ver(i + 1);
+      dia.en = { lugar: r.lugar, equipo: r.equipo, tipo: r.tipo }; selSes = 'hoy';
+      $('hoja').close(); guardarDia(); pintarEntrenar(); ir('entrenar');
+    });
+  };
+  ver(0);
+}
+
 // ---------- Entrenar ----------
 const sesiones = () => S.plan.entreno.sesiones.filter((s, k, a) => a.findIndex(x => x.clave === s.clave) === k);
 let selSes;
 function pintarEntrenar() {
-  const en = S.plan.entreno, deHoy = D.sesionDeHoy(S.plan), lista = sesiones();
-  selSes ??= deHoy?.clave ?? lista[0].clave;
-  const s = lista.find(x => x.clave === selSes);
+  const en = S.plan.entreno, deHoy = D.sesionDeHoy(S.plan), lista = sesiones(), mia = dia.en && sesHoy();
+  selSes ??= mia ? 'hoy' : deHoy?.clave ?? lista[0].clave;
+  const s = selSes === 'hoy' ? mia : lista.find(x => x.clave === selSes), cuando = !mia && deHoy?.clave === s.clave ? ', te toca hoy' : '';
   $('eDias').textContent = mayus(en.diasSemana.map(d => DN[(d + 6) % 7]).join(', ').replace(/, ([^,]*)$/, ' y $1'));
-  $('eTabs').innerHTML = lista.map(x => `<button data-s="${x.clave}" aria-pressed="${x === s}">${esc(x.nombre)}</button>`).join('');
+  $('eTabs').innerHTML = (mia ? `<button data-s="hoy" aria-pressed="${s === mia}">Hoy</button>` : '') + lista.map(x => `<button data-s="${x.clave}" aria-pressed="${x === s}">${esc(x.nombre)}</button>`).join('');
   const sigue = W && W.ses.clave === s.clave && !W.fin;
-  $('eSes').innerHTML = `${puede('guiado') ? `<button class="foto" data-inicia><img src="${fotoSes(s)}" alt=""><strong>${esc(s.nombre)}</strong><span>${en.minutos} min, ${s.ejercicios.length} ejercicios${deHoy?.clave === s.clave ? ', te toca hoy' : ''}</span><em>${ic('play')}${sigue ? 'Continuar' : 'Empezar'}</em></button>` : `<div class="foto baja"><img src="${fotoSes(s)}" alt=""><strong>${esc(s.nombre)}</strong><span>${en.minutos} min, ${s.ejercicios.length} ejercicios${deHoy?.clave === s.clave ? ', te toca hoy' : ''}</span></div>`}
+  $('eSes').innerHTML = `${s === mia ? `<button class="tira" data-pregunta><b>${donde(dia.en)}</b><span>Cambiar lugar, equipo o tipo de entreno</span></button>` : mia ? '' : '<button class="tira" data-pregunta><b>¿Dónde entrenas hoy?</b><span>Responde 3 preguntas y te mostramos los ejercicios para ese lugar</span></button>'}${puede('guiado') ? `<button class="foto" data-inicia><img src="${fotoSes(s)}" alt=""><strong>${esc(s.nombre)}</strong><span>${en.minutos} min, ${s.ejercicios.length} ejercicios${cuando}</span><em>${ic('play')}${sigue ? 'Continuar' : 'Empezar'}</em></button>` : `<div class="foto baja"><img src="${fotoSes(s)}" alt=""><strong>${esc(s.nombre)}</strong><span>${en.minutos} min, ${s.ejercicios.length} ejercicios${cuando}</span></div>`}
     <ol class="ejs">${s.ejercicios.map(e => `<li>${figura(e.n)}<div class="linea"><h3>${esc(e.n)}</h3><span>${e.series > 1 ? e.series + ' × ' : ''}${esc(e.reps)}</span></div>${trabaja(e.n)}<p>${esc(window.KTEC[e.n] ?? '')}</p><a href="${video(e.n)}" target="_blank" rel="noopener">Ver técnica en video</a></li>`).join('')}</ol>
     <div class="bloque" style="padding-top:18px"><p>${esc(en.extra)}</p></div>
     <div class="accion"><button class="btn linea ancho" data-ya>${dia.ex ? 'Quitar el entreno de hoy' : puede('guiado') ? 'Ya entrené hoy por mi cuenta' : 'Marcar entreno de hoy'}</button></div>${puede('guiado') ? '' : `<div class="bloque">${candado('guiado')}</div>`}`;
@@ -212,7 +248,8 @@ const trabaja = n => { const m = window.KANIMA.musculos(n); return m ? `<p class
 const video = n => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(n + ' técnica correcta');
 $('eTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { selSes = b.dataset.s; pintarEntrenar(); } });
 $('eSes').addEventListener('click', e => {
-  if (e.target.closest('[data-inicia]')) entrenar(sesiones().find(s => s.clave === selSes));
+  if (e.target.closest('[data-pregunta]')) return preguntar();
+  if (e.target.closest('[data-inicia]')) { if (!dia.en) return preguntar(selSes); entrenar(selSes === 'hoy' ? sesHoy() : sesiones().find(s => s.clave === selSes)); }
   if (e.target.closest('[data-ya]')) { dia.ex = !dia.ex; guardarDia(); pintarEntrenar(); }
 });
 

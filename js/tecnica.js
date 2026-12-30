@@ -49,5 +49,11 @@ window.KTEC = {
   'Escaladores': 'En plancha, lleva las rodillas al pecho por turnos sin subir la cadera.',
   'Trote suave': 'Un ritmo en el que puedas conversar. Pasos cortos.',
   'Intervalos: 1 min rápido, 2 min suave': 'Lo rápido debe costarte, sin llegar al máximo. Recupera caminando o trotando.',
-  'Subir escaleras': 'Pisa con todo el pie y baja caminando con cuidado.'
+  'Subir escaleras': 'Pisa con todo el pie y baja caminando con cuidado.',
+  'Press de pecho en máquina': 'Ajusta el asiento para que las manijas queden a la altura del pecho. Empuja sin despegar la espalda y regresa lento.',
+  'Press de hombros en máquina': 'Manijas a la altura de los hombros y espalda apoyada. Sube sin bloquear los codos.',
+  'Extensión de cuádriceps en máquina': 'Rodillas alineadas con el eje de la máquina. Estira con control, sostén un segundo y baja lento.',
+  'Press en el piso con mancuernas': 'Boca arriba con las rodillas dobladas. Baja hasta que los brazos toquen el piso suave y vuelve a subir.',
+  'Remo inclinado con mancuernas': 'Inclina el torso con la espalda recta. Lleva los codos hacia la cadera y junta los omóplatos.',
+  'Puente de glúteo con mancuerna': 'Mancuerna sobre la cadera, sostenida con las manos. Empuja con los talones y aprieta glúteos arriba.'
 };
