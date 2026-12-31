@@ -1,0 +1,65 @@
+name: App Android
+
+# Arma el instalador sin firmar y lo prueba en un celular simulado. La firma se hace fuera de GitHub.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**", main]
+    paths: ["movil/**", ".github/workflows/android.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  armar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults: { run: { working-directory: movil } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: movil/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - run: npm ci && npm run armar
+      - working-directory: movil/android
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          ./gradlew assembleRelease --no-daemon
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          mkdir -p "$RUNNER_TEMP/salida" && cd "$RUNNER_TEMP"
+          "$BT/zipalign" -P 16 -f 4 "$GITHUB_WORKSPACE/movil/android/app/build/outputs/apk/release/app-release-unsigned.apk" salida/alineado.apk
+          cp "$BT/lib/apksigner.jar" salida/
+          keytool -genkeypair -keystore prueba.jks -storepass prueba123 -alias p -keyalg RSA -validity 30 -dname "CN=prueba"
+          "$BT/apksigner" sign --ks prueba.jks --ks-pass pass:prueba123 --out prueba.apk salida/alineado.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: instalador, path: "${{ runner.temp }}/salida", retention-days: 14 }
+      - uses: actions/upload-artifact@v4
+        with: { name: copia-de-prueba, path: "${{ runner.temp }}/prueba.apk", retention-days: 1 }
+
+  probar:
+    needs: armar
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: copia-de-prueba }
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup
+          mkdir -p pruebas
+      - uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 20
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disk-size: 4096M
+          disable-animations: true
+          script: python3 movil/prueba.py prueba.apk pruebas
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: pantallazos, path: pruebas, retention-days: 14 }

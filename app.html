@@ -30,6 +30,7 @@
 <div class="carga" id="carga" role="status"><img src="icons/kuerpo-simbolo-tinta.svg" width="104" height="109" alt="Kuerpo"><p id="cargaT">Cargando tu día…</p><button class="btn" id="reintentar" hidden>Intentar de nuevo</button></div>
 
 <div class="app" id="app" hidden>
+  <button class="aviso" id="consulta" hidden><b id="consultaT"></b> Ver qué hacer</button>
   <p class="aviso" id="sinRed" hidden>Sin conexión. Lo que marques se guarda aquí y se sube cuando vuelva el internet.</p>
   <div class="demo" id="demoBar" hidden>
     <div class="linea"><p><b>Demo: elige un plan y pruébalo</b></p><a href="index.html#planes">Salir</a></div>
@@ -46,6 +47,7 @@
         <div class="racha"><svg aria-hidden="true"><use href="#fire"/></svg><b id="nRacha">0</b><p><strong id="tRacha"></strong><span id="mRacha"></span></p></div>
         <div class="semana" id="semana"></div>
       </header>
+      <a class="tira" id="porPagar" href="miembros.html#cuenta" hidden><b>No pudimos cobrar tu plan</b><span id="porPagarT"></span></a>
       <a class="tira" id="checkin" href="encuesta.html?tipo=mensual" hidden><b>Haz tu check-in del mes</b><span>3 minutos y tu próximo plan llega ajustado</span></a>
       <button class="tira" id="ajuste" hidden><b>Ajusta tu plan</b><span>3 preguntas y tu plan cambia hoy mismo</span></button>
       <div class="tira" id="instala" hidden><div><b>Instala Kuerpo en tu celular</b><span>Se abre como cualquier app, también sin internet</span></div><button class="btn sm" id="bInstala">Instalar</button><button class="cerrar" id="noInstala" aria-label="Cerrar"><svg class="ic"><use href="#i-x"/></svg></button></div>
