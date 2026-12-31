@@ -24,7 +24,7 @@ button,input,select{font:inherit}
 .logo i{width:30px;height:32px;background:url(../icons/kuerpo-simbolo.svg) center/contain no-repeat}
 /* login */
 .login{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-.login .ph{position:relative;background:var(--dark) url(../img/esterilla.jpg) center/cover}
+.login .ph{position:relative;background:var(--dark) url(img/esterilla.jpg) center/cover}
 .login .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,26,20,.1),rgba(14,26,20,.85))}
 .login .ph div{position:absolute;left:40px;right:40px;bottom:40px;z-index:1;color:#fff}
 .login .ph h1{color:var(--lime);font-size:clamp(40px,5vw,64px);text-transform:uppercase}
