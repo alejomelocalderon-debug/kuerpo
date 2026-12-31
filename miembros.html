@@ -6,8 +6,6 @@
 <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/kuerpo-180.png">
 <title>Kuerpo · Mi panel</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
@@ -85,7 +83,7 @@
       </div>
       <div class="grid g2" style="margin-top:16px">
         <div class="card"><h3>Tu entrevista</h3><p class="hint" id="entInfo"></p><a class="btn ghost" href="encuesta.html">Rehacer mi entrevista</a></div>
-        <div class="card"><h3>Contraseña y privacidad</h3><p class="hint">Tus datos de salud se usan solo para tu plan, con tu autorización (Ley 1581 de 2012). Para borrar tu cuenta escríbenos a <span class="contacto"></span>.</p><button class="linkbtn" id="chpw">Cambiar mi contraseña</button></div>
+        <div class="card"><h3>Contraseña y privacidad</h3><p class="hint">Tus datos de salud se usan solo para tu plan, con tu autorización (Ley 1581 de 2012). Para borrar tu cuenta escríbenos a <span class="contacto"></span>.</p><p class="hint"><a href="privacidad.html">Política de datos</a> · <a href="terminos.html">Términos y condiciones</a></p><button class="linkbtn" id="chpw">Cambiar mi contraseña</button><br><button class="linkbtn" id="retira" hidden>Retirar el permiso de mis datos de salud</button></div>
       </div>
     </section>
 
@@ -96,6 +94,7 @@
         <div class="card kpi"><span>Próxima renovación</span><b id="cRen"></b><small>Cobro automático en Hotmart</small></div>
         <div class="card kpi"><span>Estado</span><b id="cSt"></b><small id="cSt2"></small></div>
       </div>
+      <div class="card" id="cContrato" style="margin-top:16px" hidden><h3>Tu contrato</h3><p class="hint" id="ctTxt"></p><a class="btn ghost" id="ctBtn" href="contrato.html"></a></div>
       <div class="card" id="cCambio" style="margin-top:16px"><h3>Cambiar de plan</h3><p class="hint">Cada plan abre más funciones en la app. Elige el nuevo y completa el pago en Hotmart con este mismo correo. Después cancela el anterior desde Hotmart para no tener dos cobros.</p><div class="planbox" id="pbox"></div></div>
       <div class="card" id="cPausa" style="margin-top:16px"><h3>Pausar o cancelar</h3><p class="hint">Tu suscripción está en Hotmart. Desde ahí cancelas cuando quieras, sin permanencia, y conservas el acceso hasta el final del periodo pagado.</p><a class="btn ghost" id="hmLink" target="_blank" rel="noopener">Gestionar en Hotmart</a></div>
     </section>
@@ -103,7 +102,7 @@
     <section data-p="fact" hidden>
       <div class="head"><div><h1>Facturación</h1><p>Tus pagos registrados.</p></div></div>
       <div class="card"><div class="scroll"><table class="stack"><thead><tr><th>Fecha</th><th>Concepto</th><th>Método</th><th>Estado</th><th style="text-align:right">Valor</th></tr></thead><tbody id="inv"></tbody></table></div><p class="hint" id="invEmpty" hidden>Aún no hay pagos registrados.</p></div>
-      <div class="card" style="margin-top:16px"><h3>Comprobantes y tarjeta</h3><p class="hint">Hotmart te envía el comprobante de cada cobro al correo de tu compra. Para descargar facturas o cambiar la tarjeta, entra a Hotmart.</p><a class="btn ghost" id="hmLink2" target="_blank" rel="noopener">Ir a Hotmart</a></div>
+      <div class="card" style="margin-top:16px"><h3>Facturas y tarjeta</h3><p class="hint">Hotmart te envía el comprobante de cada cobro. La factura electrónica te llega aparte, al correo de tu cuenta. Para cambiar la tarjeta, entra a Hotmart.</p><a class="btn ghost" id="hmLink2" target="_blank" rel="noopener">Ir a Hotmart</a></div>
     </section>
     <p class="sample" id="demoNote" hidden>Modo demostración: el sitio aún no está conectado a la base de datos y todo se guarda solo en este navegador.</p>
     <a class="kuna" href="https://kunamedios.com" target="_blank" rel="noopener"><picture><source media="(prefers-color-scheme:dark)" srcset="icons/kuna-simbolo-negativo.png"><img src="icons/kuna-simbolo-color.png" alt="" width="200" height="182"></picture><span>Producto creado por <b>KUNA Medios</b></span></a>
@@ -281,6 +280,10 @@ $('df').addEventListener('submit', async e => {
   const p = { nombre: $('d-nombre').value.trim(), ciudad: $('d-ciudad').value.trim(), telefono: $('d-tel').value.trim() };
   try { await api.saveProfile(p); S.perfil = { ...S.perfil, ...p }; nombre(); $('dok').textContent = 'Guardado'; setTimeout(() => $('dok').textContent = '', 2500); } catch (x) { $('dok').textContent = 'No se pudo guardar'; }
 });
+$('retira').addEventListener('click', async () => {
+  if (!confirm('Se borran tu entrevista, tus planes, tus medidas y tus registros diarios. No se puede deshacer, y sin esos datos no podemos darte un plan. Tu suscripción sigue activa hasta que la canceles en Hotmart. ¿Seguimos?')) return;
+  try { await api.retirarSalud(); location.hash = 'cuenta'; location.reload(); } catch (x) { toast('No se pudo. Intenta de nuevo en un momento.'); }
+});
 $('chpw').addEventListener('click', async () => { try { await api.reset(S.email); toast('Te enviamos un enlace a tu correo para cambiarla.'); } catch (x) { toast('No se pudo enviar. Intenta más tarde.'); } });
 
 // ---------- Cuenta y facturación ----------
@@ -290,6 +293,7 @@ const renderCuenta = () => {
   const [stT, stP] = ST[s.status] ?? ['Sin plan', 'No encontramos una suscripción con tu correo.'];
   $('cEst').textContent = stP; $('cSt').textContent = stT; $('cSt2').textContent = s.status === 'activa' ? 'Sin saldo pendiente' : '';
   if (s.estado === 'pago') { $('cSt').textContent = 'Modo consulta'; $('cEst').textContent = 'Cambia tu tarjeta en Hotmart. La cuenta se abre sola cuando se confirme el pago.'; }
+  else if (s.estado === 'contrato' && !s.invitado) { $('cSt').textContent = 'Modo consulta'; $('cSt2').textContent = ''; $('cEst').textContent = 'Falta firmar tu contrato. La cuenta se abre sola apenas lo firmes.'; }
   else if (s.status === 'atrasada' && s.bloqueo_desde) $('cSt2').textContent = `Tienes plazo hasta el ${fechaL(s.bloqueo_desde)}`;
   else if (s.status === 'cancelada' && s.estado === 'normal') { $('cSt').textContent = 'Cancelada'; $('cSt2').textContent = `Tu cuenta sigue abierta hasta el ${fechaL(s.acceso_hasta)}`; }
   $('cPlan').textContent = s.plan_nombre || PRECIOS[s.plan]?.[0] || '—';
@@ -299,6 +303,10 @@ const renderCuenta = () => {
   $('pbox').innerHTML = Object.entries(PRECIOS).map(([k, [n, p]]) => `<a class="opt" ${CFG.PAY[k] ? `href="${esc(CFG.PAY[k])}" target="_blank" rel="noopener"` : 'href="index.html#planes"'} aria-pressed="${k === s.plan}" style="text-decoration:none"><span>${k === s.plan ? 'Tu plan actual' : 'Cambiar a'}</span><b>${n}</b><span>USD ${num(p, 2)} al mes</span></a>`).join('');
   $('cCambio').hidden = $('cPausa').hidden = !!s.invitado;
   if (s.invitado) { $('cEst').textContent = 'Tu acceso viene del plan de tu grupo. Los pagos los maneja quien lo contrató.'; $('cSt2').textContent = ''; }
+  const ct = s.contrato, falta = api.porFirmar(s) && s.estado !== 'cerrada';
+  $('cContrato').hidden = !falta && !ct;
+  $('ctTxt').textContent = falta ? 'Falta tu firma. Léelo y fírmalo aquí mismo, toma dos minutos.' + (s.firma_limite ? ` Tienes plazo hasta el ${fechaL(s.firma_limite)}.` : '') : ct ? `Contrato ${ct.numero}, firmado el ${fechaL(ct.firmado_en)}.` : '';
+  $('ctBtn').textContent = falta ? 'Leer y firmar' : 'Ver y descargar'; $('ctBtn').className = falta ? 'btn' : 'btn ghost';
   $('hmLink').href = $('hmLink2').href = CFG.HOTMART_CLIENTE;
   const tb = $('inv'); $('invEmpty').hidden = S.pagos.length > 0;
   const MET = { CREDIT_CARD: 'Tarjeta', PIX: 'Pix', BILLET: 'Boleto', PAYPAL: 'PayPal', DEBIT_CARD: 'Débito', PSE: 'PSE' };
@@ -317,12 +325,14 @@ const nombre = () => { const n = (S.perfil?.nombre || S.email.split('@')[0]).spl
   const [perfil, sub, pagos, plan, intake, ultimo, logs, meas] = await Promise.all([api.profile(), api.subscription(), api.payments(), api.plan(), api.intake('inicial'), api.lastIntake(), api.logs(desde), api.measures()]);
   Object.assign(S, { perfil, sub, pagos: pagos ?? [], plan: plan?.datos, intake, logs: logs ?? [], meas: meas ?? [], inicio: intake?.creada?.slice(0, 10) });
   S.inactiva = !sub || sub.estado === 'cerrada';
-  if (!S.inactiva && !intake) { location.href = 'encuesta.html'; return; }
-  if (!S.inactiva && ultimo?.riesgo) { location.href = 'encuesta.html'; return; }
+  // Sin entrevista solo se ve la cuenta: así nadie queda sin poder entrar a su contrato o a sus pagos.
+  const aCuenta = ['#cuenta', '#fact', '#datos'].includes(location.hash), sinPlan = !S.inactiva && (!intake || ultimo?.riesgo || !S.plan);
+  if (sinPlan && !aCuenta) { location.href = 'encuesta.html'; return; }
+  $('retira').hidden = !intake;
   nombre(); renderDatos(); renderCuenta();
-  if (S.inactiva) {
+  if (S.inactiva || sinPlan) {
     $('inactiva').hidden = false;
-    $('inactiva').innerHTML = `Tu suscripción no está activa, así que tu plan y tus retos están en pausa. <a href="index.html#planes"><b>Reactivar mi plan</b></a>`;
+    $('inactiva').innerHTML = sinPlan ? 'Todavía no tienes un plan activo en la app. <a href="encuesta.html"><b>Ir a mi entrevista</b></a>' : `Tu suscripción no está activa, así que tu plan y tus retos están en pausa. <a href="index.html#planes"><b>Reactivar mi plan</b></a>`;
     document.querySelectorAll('#tabs button').forEach(b => { if (!['cuenta', 'fact', 'datos'].includes(b.dataset.t)) b.hidden = true; });
   } else if (S.plan) {
     if (api.enConsulta(sub)) {

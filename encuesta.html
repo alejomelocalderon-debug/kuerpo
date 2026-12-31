@@ -6,8 +6,6 @@
 <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/kuerpo-180.png">
 <title>Kuerpo · Tu entrevista</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
@@ -18,8 +16,17 @@
   <div class="bar"><i id="barI" style="width:0"></i></div>
   <form id="f" novalidate>
 
+  <!-- ===== PERMISO PARA LOS DATOS DE SALUD ===== -->
+  <section class="step" data-s="permiso" hidden>
+    <h1>Tu permiso, antes de empezar</h1>
+    <p>Vamos a preguntarte por tu salud, tu peso, tu alimentación, tu sueño y tu ánimo. Son <b>datos sensibles</b> y no estás en la obligación de darlos.</p>
+    <p>Los usamos solo para saber si el programa es seguro para ti, armar y ajustar tu plan y mostrarte tu progreso. Sin ellos no podemos crear tu plan.</p>
+    <label class="chk"><input type="checkbox" id="permiso" required><span>Autorizo de forma expresa a Kuerpo a tratar mis datos de salud para esos fines, según la <a href="privacidad.html" target="_blank">política de datos</a>.</span></label>
+    <p class="hint" style="margin-top:14px">Puedes retirar este permiso cuando quieras en «Mis datos», y se borran tus respuestas. Si prefieres no darlo, escríbenos a <span id="corr"></span> o pide la devolución dentro del plazo de garantía. <a href="miembros.html#cuenta">Ir a mi cuenta</a></p>
+  </section>
+
   <!-- ===== ENTREVISTA INICIAL ===== -->
-  <section class="step" data-s="ini">
+  <section class="step" data-s="ini" hidden>
     <h1>Hablemos de ti</h1>
     <p class="hint">Con esto calculamos tus porciones, tu agua y tu entrenamiento. Toma unos 8 minutos.</p>
     <div class="q"><b>Sexo biológico (para tus porciones)</b><div class="ops"><label><input type="radio" name="sexo" value="mujer" required>Mujer</label><label><input type="radio" name="sexo" value="hombre">Hombre</label></div></div>
@@ -162,17 +169,22 @@ const pinta = () => {
   $('barI').style.width = Math.round((i + 1) / (pasos.length + 1) * 100) + '%';
   $('cnt').textContent = `Paso ${i + 1} de ${pasos.length}`;
   $('atras').style.visibility = i ? 'visible' : 'hidden';
-  $('sig').textContent = i === pasos.length - 1 ? 'Crear mi plan' : 'Siguiente';
+  $('sig').textContent = pasos[i].dataset.s === 'permiso' ? 'Autorizar y seguir' : i === pasos.length - 1 ? 'Crear mi plan' : 'Siguiente';
   scrollTo(0, 0);
 };
 $('atras').addEventListener('click', () => { if (i) { i--; pinta(); } });
 $('sig').addEventListener('click', async () => {
   if (!valido(pasos[i])) return;
+  if (pasos[i].dataset.s === 'permiso') {
+    $('sig').disabled = true;
+    try { await api.autorizar(['salud']); } catch (x) { return alertErr(x); }
+    $('sig').disabled = false; pasos.shift().hidden = true; return pinta();
+  }
   if (i < pasos.length - 1) { i++; return pinta(); }
   $('sig').disabled = true; $('sig').textContent = 'Creando tu plan…';
   try { await terminar(); } catch (x) { alertErr(x); }
 });
-const alertErr = x => { $('sig').disabled = false; $('sig').textContent = 'Intentar de nuevo'; const e = document.createElement('p'); e.className = 'err'; e.textContent = 'No pudimos guardar: ' + (x.message || x); pasos[i].append(e); };
+const alertErr = x => { $('sig').disabled = false; $('sig').textContent = 'Intentar de nuevo'; pasos[i].querySelectorAll('.err').forEach(x => x.remove()); const e = document.createElement('p'); e.className = 'err'; e.textContent = 'No pudimos guardar: ' + (x.message || x); pasos[i].append(e); };
 
 const AYUDA = `<p>Si estás pasando por un momento difícil con la comida o con tu ánimo, busca apoyo: en Colombia puedes llamar a la Línea 192, opción 4, o a la Línea 106 en Bogotá.</p>`;
 
@@ -183,7 +195,7 @@ async function terminar() {
     const r = datos();
     const rg = P.riesgo(r);
     await api.saveIntake('inicial', r, rg.bloquea);
-    await api.saveProfile({ ciudad: r.ciudad ?? null, telefono: r.telefono ?? null, autoriza_datos: true, autoriza_fecha: new Date().toISOString() });
+    await api.saveProfile({ ciudad: r.ciudad ?? null, telefono: r.telefono ?? null });
     if (r.peso) await api.saveMeasure(api.hoyISO(), r.peso, r.cintura ?? null);
     if (rg.bloquea) return bloqueo(rg);
     const plan = P.generar(r, { email: ses?.email });
@@ -221,13 +233,20 @@ function bloqueo(rg) {
   fin.innerHTML = `<span class="chip" style="background:var(--flame);color:#fff">Tu salud va primero</span><h1>${soloAval ? 'Necesitamos el aval de tu médico' : 'Este programa no es lo indicado ahora'}</h1>
     ${soloAval ? '<p>Por tus respuestas, antes de empezar a entrenar necesitas la autorización de tu médico. Cuando la tengas, vuelve a hacer la entrevista y marca la casilla de autorización.</p><a class="btn" href="encuesta.html">Volver a la entrevista</a>'
     : `<p>Por lo que nos contaste (${rg.motivos.join(', ')}), lo más seguro es que te acompañe directamente un profesional de la salud. No queremos cobrarte por algo que no es para ti.</p><p>Si pagaste hace menos de 7 días, pide el reembolso completo en Hotmart desde el correo de tu compra o escríbenos a ${window.KUERPO.CONTACTO}.</p>${AYUDA}`}
-    <p><a href="miembros.html">Ir a mi cuenta</a></p>`;
+    <p><a href="miembros.html#cuenta">Ir a mi cuenta</a></p>`;
 }
 
 (async () => {
   if (!(await api.session())) { location.href = 'registro.html#entrar'; return; }
+  const sub = await api.subscription();
+  if (!sub || sub.estado === 'cerrada') { location.replace('miembros.html#cuenta'); return; }
+  const primera = !(await api.lastIntake());
+  if (api.enConsulta(sub)) { location.replace(primera ? sub.estado === 'contrato' && !sub.invitado ? 'contrato.html' : 'miembros.html#cuenta' : api.casa()); return; }
+  if (api.porAceptar(sub).length || (primera && api.porFirmar(sub) && !new URLSearchParams(location.search).has('despues'))) { location.replace('contrato.html'); return; }
   pasos = [...document.querySelectorAll(`section[data-s="${tipo === 'mensual' ? 'mes' : 'ini'}"]`)];
   document.querySelectorAll(`section[data-s="${tipo === 'mensual' ? 'ini' : 'mes'}"]`).forEach(s => s.querySelectorAll('input,textarea').forEach(x => x.disabled = true));
+  if (api.porAceptar(sub, ['salud']).length) pasos.unshift(document.querySelector('[data-s="permiso"]'));
+  $('corr').textContent = window.KUERPO.CONTACTO;
   $('load').hidden = true; $('wiz').hidden = false; $('nav').hidden = false;
   pinta();
 })();

@@ -1,10 +1,10 @@
 // Kuerpo: textos legales (términos, política de datos y contrato). Una sola fuente para la web y para la firma.
 // OJO: supabase/functions/firmar-contrato/ lleva una copia exacta de este archivo y de config.js. Si cambias algo aquí,
-// cópialo allá, sube la VERSION y vuelve a publicar la función; si las dos copias no dicen lo mismo, nadie puede firmar.
-// Cambiar la VERSION le pide a cada persona aceptar otra vez. Los contratos firmados conservan la suya.
+// cópialo allá, sube LEGAL en config.js y vuelve a publicar la función; si las dos copias no dicen lo mismo, nadie puede firmar.
+// Cambiar la versión le pide a cada persona aceptar otra vez. Los contratos firmados conservan la suya.
 // Formato: { t: título, c: [párrafos; un arreglo es una lista] }, con **negrilla**. Necesita config.js (correo de contacto).
 (() => {
-const VERSION = '2026-12-31';
+const VERSION = globalThis.KUERPO.LEGAL;
 const DESDE = '31 de diciembre de 2026';
 // Quien presta el servicio. Es obligatorio que sea público (Ley 1480 de 2011, art. 50; Decreto 1377 de 2013, art. 13).
 const P = { nombre: 'Edwin Alejandro Melo Calderón', doc: 'C.C. 1.075.669.676', dir: 'Carrera 14A # 27-33, Zipaquirá, Cundinamarca', tel: '322 265 8287', correo: globalThis.KUERPO.CONTACTO };

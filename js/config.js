@@ -18,6 +18,9 @@ globalThis.KUERPO = {
   // 3) Correo de contacto que ve el cliente
   CONTACTO: 'info@kunamedios.com',
 
+  // Versión de los textos legales de js/legal.js. Al cambiarla, cada persona los acepta otra vez.
+  LEGAL: '2026-12-31',
+
   // Portal donde el cliente gestiona su suscripción en Hotmart
   HOTMART_CLIENTE: 'https://consumer.hotmart.com'
 };

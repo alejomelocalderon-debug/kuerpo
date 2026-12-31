@@ -542,7 +542,7 @@ document.addEventListener('click', e => {
   if (!e.target.closest('[data-abre="perfil"]')) return;
   hoja(S.nombre, CFG.MUESTRA
     ? '<p>Estás viendo la app con datos de ejemplo. Con tu plan, todo se arma con tus respuestas: tu meta, tus gustos, tu horario y el lugar donde entrenas.</p><a class="btn ancho" href="index.html#planes">Quiero mi plan</a>'
-    : `<p>${S.sub?.plan_nombre ? 'Plan ' + esc(S.sub.plan_nombre) + '. ' : ''}${esc(S.plan.identidad)}</p><div class="enl">${S.grupo ? '<a href="#progreso" data-cierra>Mi grupo</a>' : ''}<a href="miembros.html#datos">Mis datos</a><a href="encuesta.html">Rehacer mi entrevista</a><a href="miembros.html#cuenta">Estado de cuenta</a><a href="miembros.html#fact">Facturación</a>${api.instalada() ? '' : '<button id="pInstala">Instalar en mi celular</button>'}<button id="salir">Cerrar sesión</button></div>`);
+    : `<p>${S.sub?.plan_nombre ? 'Plan ' + esc(S.sub.plan_nombre) + '. ' : ''}${esc(S.plan.identidad)}</p><div class="enl">${S.grupo ? '<a href="#progreso" data-cierra>Mi grupo</a>' : ''}<a href="miembros.html#datos">Mis datos</a><a href="encuesta.html">Rehacer mi entrevista</a><a href="miembros.html#cuenta">Estado de cuenta y contrato</a><a href="miembros.html#fact">Facturación</a>${api.instalada() ? '' : '<button id="pInstala">Instalar en mi celular</button>'}<button id="salir">Cerrar sesión</button></div>`);
   $('pInstala')?.addEventListener('click', instalar);
   $('salir')?.addEventListener('click', async () => {
     await subir();
@@ -561,8 +561,9 @@ const traer = async () => {
   const [perfil, sub, plan, intake, ultimo, logs, meas] = await Promise.all([api.profile(), api.subscription(), api.plan(), api.intake('inicial'), api.lastIntake(), api.logs(desde), api.measures()]);
   if (!sub || sub.estado === 'cerrada') return { fuera: 'miembros.html#cuenta' };
   if (!intake || ultimo?.riesgo || !plan) return { fuera: 'encuesta.html' };
+  if (!CFG.MUESTRA && api.porAceptar(sub).length) return { fuera: 'contrato.html' };
   const grupo = N.esGrupo(sub.plan) ? await api.grupo().catch(() => null) : null;
-  return { id: ses.id, grupo, nombre: (perfil?.nombre || ses.email.split('@')[0]).split(' ')[0], sub: { plan: sub.plan, plan_nombre: sub.plan_nombre, estado: sub.estado, invitado: sub.invitado, bloqueo_desde: sub.bloqueo_desde }, plan: plan.datos, ultimo: { tipo: ultimo.tipo, creada: ultimo.creada }, logs: logs ?? [], meas: (meas ?? []).map(({ dia, peso, cintura }) => ({ dia, peso, cintura })) };
+  return { id: ses.id, grupo, nombre: (perfil?.nombre || ses.email.split('@')[0]).split(' ')[0], sub: { plan: sub.plan, plan_nombre: sub.plan_nombre, estado: sub.estado, invitado: sub.invitado, bloqueo_desde: sub.bloqueo_desde, firma: api.porFirmar(sub) }, plan: plan.datos, ultimo: { tipo: ultimo.tipo, creada: ultimo.creada }, logs: logs ?? [], meas: (meas ?? []).map(({ dia, peso, cintura }) => ({ dia, peso, cintura })) };
 };
 const mezclar = (lista, cambios) => lista.filter(l => !cambios[l.dia]).concat(Object.entries(cambios).map(([d, v]) => ({ dia: d, ...v }))).sort((a, b) => a.dia < b.dia ? -1 : 1);
 
@@ -571,6 +572,7 @@ const pintarEstado = () => {
   const s = S.sub, c = api.enConsulta(s), aviso = !c && !s.invitado && s.bloqueo_desde;
   $('consulta').hidden = !c; if (c) $('consultaT').textContent = CONSULTA[s.estado][0];
   $('porPagar').hidden = !aviso; if (aviso) $('porPagarT').textContent = `Tienes hasta el ${fecha(s.bloqueo_desde, { day: 'numeric', month: 'long' })} para cambiar tu tarjeta`;
+  $('porFirmar').hidden = c || !s.firma || !!CFG.MUESTRA;
 };
 
 async function iniciar() {

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/kuerpo-180.png">
+<title>Descarga la app de Kuerpo para Android y iPhone</title>
+<meta name="description" content="Instala Kuerpo en tu celular desde nuestra página: archivo para Android y pasos para iPhone.">
+<link rel="canonical" href="https://alejomelocalderon-debug.github.io/kuerpo/descargar.html">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/blog.css">
+<link rel="stylesheet" href="css/legal.css">
+</head>
+<body>
+<nav class="bnav"><div class="in"><a class="logo" href="index.html"><i></i>KUERPO</a><div class="lk"><a href="index.html#planes">Planes</a><a href="descargar.html">Descargar la app</a></div><a class="btn" href="registro.html#entrar">Iniciar sesión</a></div></nav>
+<header class="cab"><div><h1>Kuerpo en tu celular</h1><p>Entras con la misma cuenta en el celular y en el computador. Tu racha se guarda en todas partes.</p></div></header>
+<main class="art legal" id="texto"><div class="bajar">
+  <section class="card"><h2>Android</h2><p class="hint" id="ver">Para Android 8 o más nuevo</p>
+    <a class="btn ln" href="descargas/kuerpo.apk" download>Descargar para Android</a>
+    <ol><li>Toca el botón y espera a que baje el archivo <b>kuerpo.apk</b>.</li><li>Ábrelo desde el aviso de descarga.</li><li>Si el celular pregunta, permite instalar apps desde tu navegador. Lo pide porque la app viene de nuestra página y no de Google Play.</li><li>Toca <b>Instalar</b> y luego <b>Abrir</b>.</li></ol>
+    <p class="hint">Cuando haya una versión nueva, la app te avisa. Descárgala siempre desde aquí.</p></section>
+  <section class="card"><h2>iPhone</h2><p class="hint">Se instala desde Safari, sin archivo</p>
+    <a class="btn" href="app.html">Abrir Kuerpo</a>
+    <ol><li>Abre esta página en <b>Safari</b> y toca «Abrir Kuerpo».</li><li>Toca <b>Compartir</b>, el cuadrado con una flecha hacia arriba. En los iPhone más nuevos está dentro del botón de los tres puntos.</li><li>Baja y elige <b>Agregar a Inicio</b>.</li><li>Toca <b>Agregar</b> y abre Kuerpo desde el ícono nuevo.</li></ol>
+    <p class="hint">La primera vez te pide iniciar sesión.</p></section>
+</div>
+<p style="margin-top:28px">¿Aún no tienes cuenta? <a href="app.html?demo">Prueba la demo gratis</a> o <a href="index.html#planes">elige tu plan</a>.</p></main>
+<footer class="bfoot"><div class="in"><a class="logo" href="index.html"><i></i>KUERPO</a><span><a href="terminos.html">Términos</a> · <a href="privacidad.html">Datos</a> · <a href="contrato.html">Contrato</a></span><span>info@kunamedios.com · Bogotá, Colombia</span><a class="kuna" href="https://kunamedios.com" target="_blank" rel="noopener"><img src="icons/kuna-simbolo-negativo.png" alt="" width="200" height="181"><span>Producto creado por <b>KUNA Medios</b></span></a></div></footer>
+<script>
+fetch('descargas/version.json').then(r => r.json()).then(v => { document.getElementById('ver').textContent = `Versión ${v.name}, para Android 8 o más nuevo`; }).catch(() => {});
+</script>
+</body>
+</html>

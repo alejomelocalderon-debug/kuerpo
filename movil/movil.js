@@ -5,7 +5,7 @@ window.KUERPO.WEB = WEB;
 const cap = window.Capacitor, pide = (plugin, metodo, o = {}) => cap.nativePromise(plugin, metodo, o);
 
 // Páginas que no viajan dentro de la app: se abren en el navegador.
-const DENTRO = ['app.html', 'registro.html', 'encuesta.html', 'miembros.html'];
+const DENTRO = ['app.html', 'registro.html', 'encuesta.html', 'miembros.html', 'contrato.html', 'terminos.html', 'privacidad.html'];
 document.addEventListener('click', e => {
   const a = e.target.closest('a[href]'), h = a?.getAttribute('href');
   if (!h || /^([a-z]+:|#)/i.test(h) || DENTRO.includes(h.split(/[?#]/)[0])) return;

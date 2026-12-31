@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/kuerpo-180.png">
+<title>Términos y condiciones · Kuerpo</title>
+<meta name="description" content="Condiciones de uso de Kuerpo: planes, pagos, garantía, cancelación y uso de la app.">
+<link rel="canonical" href="https://alejomelocalderon-debug.github.io/kuerpo/terminos.html">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/blog.css">
+<link rel="stylesheet" href="css/legal.css">
+</head>
+<body>
+<nav class="bnav"><div class="in"><a class="logo" href="index.html"><i></i>KUERPO</a><div class="lk"><a href="index.html#planes">Planes</a><a href="descargar.html">Descargar la app</a></div><a class="btn" href="registro.html#entrar">Iniciar sesión</a></div></nav>
+<header class="cab"><div><h1>Términos y condiciones</h1><p>Vigente desde el <span id="desde"></span></p></div></header>
+<main class="art legal" id="texto"><noscript>Activa JavaScript para leer este texto, o pídelo al correo de contacto.</noscript></main>
+<footer class="bfoot"><div class="in"><a class="logo" href="index.html"><i></i>KUERPO</a><span><a href="terminos.html">Términos</a> · <a href="privacidad.html">Datos</a> · <a href="contrato.html">Contrato</a></span><span>info@kunamedios.com · Bogotá, Colombia</span><a class="kuna" href="https://kunamedios.com" target="_blank" rel="noopener"><img src="icons/kuna-simbolo-negativo.png" alt="" width="200" height="181"><span>Producto creado por <b>KUNA Medios</b></span></a></div></footer>
+<script src="js/config.js"></script>
+<script src="js/legal.js"></script>
+<script>
+document.getElementById('desde').textContent = KLEGAL.DESDE;
+document.getElementById('texto').innerHTML = KLEGAL.html(KLEGAL.terminos);
+</script>
+</body>
+</html>

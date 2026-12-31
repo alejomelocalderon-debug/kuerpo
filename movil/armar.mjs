@@ -1,6 +1,6 @@
-// Copia a www/ las páginas del sitio que van dentro de la app. Las demás (ventas, blog, textos legales, contrato) se abren en el navegador.
+// Copia a www/ las páginas del sitio que van dentro de la app. Las demás (ventas, blog, descarga) se abren en el navegador.
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-const PAGINAS = ['app.html', 'registro.html', 'encuesta.html', 'miembros.html'];
+const PAGINAS = ['app.html', 'registro.html', 'encuesta.html', 'miembros.html', 'contrato.html', 'terminos.html', 'privacidad.html'];
 rmSync('www', { recursive: true, force: true }); mkdirSync('www');
 for (const d of ['css', 'js', 'fonts', 'icons', 'img']) cpSync(`../${d}`, `www/${d}`, { recursive: true });
 const { build } = JSON.parse(readFileSync('version.json', 'utf8'));
