@@ -482,6 +482,7 @@ async function imagenRacha() {
   const x = c.getContext('2d');
   await Promise.all([document.fonts.load('400 100px Anton'), document.fonts.load('700 50px Inter')]);
   const foto = new Image(); foto.src = 'img/correr.jpg'; await foto.decode();
+  const logo = new Image(); logo.src = 'icons/kuerpo-logo-tinta.svg'; await logo.decode();
   x.fillStyle = '#e4ff3a'; x.fillRect(0, 0, 1080, 1920);
   const alto = 760, e = Math.max(1080 / foto.width, alto / foto.height);
   x.save(); x.beginPath(); x.rect(0, 0, 1080, alto); x.clip(); x.drawImage(foto, (1080 - foto.width * e) / 2, (alto - foto.height * e) / 2, foto.width * e, foto.height * e); x.restore();
@@ -491,7 +492,7 @@ async function imagenRacha() {
   x.fillStyle = '#0e1a14'; x.font = '400 560px Anton'; x.fillText(n, 100, 1400);
   x.font = '400 120px Anton'; x.fillText(n === 1 ? 'DÍA DE RACHA' : 'DÍAS DE RACHA', 106, 1560);
   x.font = '600 46px Inter'; x.fillText('Un día a la vez.', 110, 1650);
-  x.font = '400 72px Anton'; x.fillText('KUERPO', 110, 1810);
+  x.drawImage(logo, 110, 1730, 100 * logo.width / logo.height, 100);
   return new Promise(r => c.toBlob(r, 'image/png'));
 }
 $('compartir').addEventListener('click', async () => {

@@ -24,7 +24,8 @@ a{color:inherit}
 .fino{font-size:13px;color:var(--soft);padding:20px 20px 0}.fino.izq{padding:12px 0 0}
 
 .carga{min-height:100dvh;display:grid;place-content:center;justify-items:center;gap:18px;background:var(--lime);color:var(--dark);padding:24px;text-align:center;font-weight:600}
-.carga i{width:84px;height:84px;border-radius:24px;background:var(--dark);color:var(--lime);display:grid;place-items:center;font:400 54px/1 Anton,sans-serif;transform:rotate(-6deg)}
+.carga img{width:104px;height:109px}
+.logoK{display:block;height:26px;width:99px;margin-bottom:16px}
 
 .app{max-width:520px;margin:0 auto;min-height:100dvh;padding-bottom:calc(84px + var(--bajo))}
 .aviso{background:var(--dark);color:#fff;font-size:14px;padding:calc(8px + var(--alto)) 20px 8px;text-align:center}
