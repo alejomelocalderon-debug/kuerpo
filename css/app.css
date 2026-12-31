@@ -21,7 +21,7 @@ button,input,select{font:inherit}
 .btn.ln{background:var(--lime);color:var(--dark)}
 .btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
 .logo{display:flex;align-items:center;gap:8px;font:400 26px Anton,sans-serif;letter-spacing:.03em;color:#fff;text-decoration:none}
-.logo i{width:30px;height:30px;border-radius:9px;background:var(--lime);color:var(--dark);display:grid;place-items:center;font-style:normal;transform:rotate(-6deg)}
+.logo i{width:30px;height:32px;background:url(../icons/kuerpo-simbolo.svg) center/contain no-repeat}
 /* login */
 .login{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .login .ph{position:relative;background:var(--dark) url(img/esterilla.jpg) center/cover}
