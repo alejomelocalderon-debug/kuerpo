@@ -27,7 +27,7 @@
 const $ = id => document.getElementById(id), api = window.KAPI, L = window.KLEGAL, N = window.KNIVEL;
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fecha = s => new Date(s.length === 10 ? s + 'T12:00' : s).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
-const DOCS = { terminos: 'Acepto los <a href="terminos.html" target="_blank">términos y condiciones</a>.', datos: 'Autorizo el tratamiento de mis datos personales según la <a href="privacidad.html" target="_blank">política de datos</a>.' };
+const DOCS = { terminos: 'Acepto los <a href="terminos.html" target="_blank">términos y condiciones</a> de Kuerpo, producto de KUNA Medios.', datos: 'Autorizo a KUNA Medios a tratar mis datos personales según la <a href="privacidad.html" target="_blank">política de datos</a>.' };
 
 // Sin cuenta: modelo para leer antes de comprar.
 function modelo(sesion) {
@@ -79,7 +79,7 @@ async function firmar(sub) {
     <div class="par"><label class="f">Tipo de documento<select name="tipo_doc"><option value="CC">Cédula de ciudadanía</option><option value="CE">Cédula de extranjería</option><option value="NIT">NIT</option><option value="PAS">Pasaporte</option><option value="PPT">Permiso por protección temporal</option><option value="EXT">Documento de otro país</option></select></label>
     <label class="f">Número<input name="documento" autocomplete="off" maxlength="30"></label></div>
     <label class="f">Tu contraseña de Kuerpo<input name="clave" type="password" autocomplete="current-password"></label>
-    <label class="chk"><input name="acepta" type="checkbox"><span>Leí el contrato, lo acepto y lo firmo electrónicamente.</span></label>
+    <label class="chk"><input name="acepta" type="checkbox"><span>Leí el contrato con KUNA Medios, lo acepto y lo firmo electrónicamente.</span></label>
     <div class="err" aria-live="polite"></div><button class="btn">Firmar contrato</button>${primera && sub.estado === 'normal' ? '<a class="linkbtn" style="display:grid;place-items:center" href="encuesta.html?despues">Firmar después</a>' : ''}</form>`;
   $('ff').addEventListener('submit', async e => {
     e.preventDefault();

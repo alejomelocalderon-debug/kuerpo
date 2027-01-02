@@ -7,10 +7,13 @@
 const VERSION = globalThis.KUERPO.LEGAL;
 const DESDE = '31 de diciembre de 2026';
 // Quien presta el servicio. Es obligatorio que sea público (Ley 1480 de 2011, art. 50; Decreto 1377 de 2013, art. 13).
-const P = { nombre: 'Edwin Alejandro Melo Calderón', doc: 'C.C. 1.075.669.676', dir: 'Carrera 14A # 27-33, Zipaquirá, Cundinamarca', tel: '322 265 8287', correo: globalThis.KUERPO.CONTACTO };
+// La empresa es KUNA Medios y Kuerpo es su producto. PENDIENTE: el nombre legal exacto y el NIT. Mientras `nit` esté vacío, nadie puede firmar
+// (lo frena firmar-contrato) y este texto no se publica. Si KUNA Medios resulta ser el nombre comercial de una persona natural, hay que
+// cambiar también `quien`: sin sociedad no hay representante legal, y quien contrata y factura es la persona.
+const P = { nombre: 'KUNA Medios', nit: '', rep: 'Edwin Alejandro Melo Calderón', repDoc: 'C.C. 1.075.669.676', dir: 'Carrera 14A # 27-33, Zipaquirá, Cundinamarca', tel: '322 265 8287', correo: globalThis.KUERPO.CONTACTO };
 // Días después de un cobro que falló: 5 para pagar y 10 de gracia. La tarea diaria (reporte-diario/avisos.ts) usa los mismos.
 const DIAS = { pagar: 5, gracia: 10, garantia: 7 };
-const quien = `${P.nombre}, con identificación ${P.doc}, domicilio en ${P.dir}, teléfono ${P.tel} y correo ${P.correo}`;
+const quien = `${P.nombre}, con NIT ${P.nit || '[PENDIENTE]'}, domicilio en ${P.dir}, teléfono ${P.tel} y correo ${P.correo}, con ${P.rep} (${P.repDoc}) como representante legal`;
 
 const PLANES = {
   esencial: { nombre: 'Esencial', cuentas: 1, incluye: ['La app con tu plan del mes, en el celular y el computador.', 'Recetas de 4 semanas con tus porciones.', 'Rutina con animación 3D de cada ejercicio.', 'Retos diarios, racha y medallas.', 'Check-in mensual y plan nuevo cada mes.'] },
@@ -31,10 +34,10 @@ function contrato({ plan, precio, moneda, cupos }) {
   const p = PLANES[plan] ?? PLANES.impulso, grupo = p.cuentas > 1, n = plan === 'empresa' ? cupos || p.cuentas : p.cuentas;
   return [
     { t: '1. Las partes', c: [
-      `**Quien presta el servicio:** ${quien}. En este contrato se llama Kuerpo.`,
+      `**Quien presta el servicio:** ${quien}. Es la empresa que desarrolla Kuerpo.`,
       '**Tú:** la persona identificada en la constancia de firma, mayor de edad. Si firmas por una empresa, declaras que puedes obligarla.'] },
     { t: '2. Qué contratas', c: [
-      'El uso de Kuerpo, una aplicación y una página web con planes de alimentación, ejercicio y hábitos. Es una suscripción: la usas mientras el contrato esté vigente, y no compras el programa ni un archivo.',
+      'El uso de Kuerpo, un producto de KUNA Medios: una aplicación y una página web con planes de alimentación, ejercicio y hábitos. Es una suscripción: la usas mientras el contrato esté vigente, y no compras el programa ni un archivo.',
       `Tu plan es **${p.nombre}**. Hoy incluye:`, p.incluye,
       'Si quitamos una función importante de tu plan, te avisamos 30 días antes y puedes terminar sin costo.'] },
     { t: '3. Precio', c: [
@@ -42,7 +45,7 @@ function contrato({ plan, precio, moneda, cupos }) {
       'Si más adelante cambias de plan, aceptas el precio que Hotmart te muestra al hacerlo. Lo demás de este contrato sigue igual.'] },
     { t: '4. Duración', c: ['Empieza el día de la firma y es **mes a mes**: se renueva cada mes mientras ninguna de las partes lo termine. No hay permanencia ni multa.'] },
     { t: '5. Cobro y factura', c: [
-      'Hotmart cobra cada mes por adelantado, de forma automática, al medio de pago que registraste al comprar. Hotmart procesa el pago; Kuerpo no recibe ni guarda los datos de tu tarjeta.',
+      'Hotmart cobra cada mes por adelantado, de forma automática, al medio de pago que registraste al comprar. Hotmart procesa el pago; KUNA Medios no recibe ni guarda los datos de tu tarjeta.',
       `Por cada pago, ${P.nombre} expide una factura electrónica con tu nombre y documento, y la envía al correo de tu cuenta.`] },
     { t: '6. Si un cobro falla', c: [
       `Hotmart te avisa y puede volver a intentar el cobro. Tienes **${DIAS.pagar} días** calendario para pagar o cambiar tu tarjeta, y **${DIAS.gracia} días más** de gracia.`,
@@ -57,7 +60,7 @@ function contrato({ plan, precio, moneda, cupos }) {
       `**Garantía y retracto:** si pides la devolución dentro de los ${DIAS.garantia} días calendario o los 5 días hábiles siguientes a tu primer pago, lo que dure más, te devolvemos todo aunque hayas usado la app.`,
       '**Devoluciones:** máximo en 15 días calendario desde tu solicitud. Con la devolución total se cierra la cuenta.',
       '**Reversión del pago:** aplica en los casos del artículo 51 de la Ley 1480 de 2011, como fraude o una compra que no hiciste.',
-      '**Terminación por Kuerpo:** con 30 días de aviso y devolviendo lo pagado y no usado, o de inmediato si la cuenta se usa para un delito o pone en riesgo a otras personas.']] },
+      '**Terminación por KUNA Medios:** con 30 días de aviso y devolviendo lo pagado y no usado, o de inmediato si la cuenta se usa para un delito o pone en riesgo a otras personas.']] },
     { t: '9. Tu salud', c: [
       '**Kuerpo es acompañamiento educativo.** No es un servicio médico, nutricional clínico ni psicológico, no diagnostica y no reemplaza a un profesional. Los planes se arman con reglas generales a partir de tus respuestas.',
       ['Debes responder la entrevista con la verdad y contarnos si algo cambia.', 'Si tus respuestas muestran un riesgo, te pedimos el aval de tu médico o no generamos el plan. Si eso pasa en tu primera entrevista y dentro del plazo de garantía, te devolvemos todo.', 'Si sientes dolor, mareo o malestar, detente y consulta.', 'Revisa siempre los ingredientes si tienes alergias.', 'Los resultados dependen de cada persona y no están garantizados.']] },
@@ -70,11 +73,11 @@ function contrato({ plan, precio, moneda, cupos }) {
       'Si quitas a alguien o el contrato termina, su acceso también termina.'] }
       : { t: '11. Una cuenta, una persona', c: ['Este plan es para una sola persona. Tu contraseña es personal y no se comparte.'] },
     { t: '12. Obligaciones de cada parte', c: [[
-      `**Kuerpo:** mantener el servicio disponible y seguro, corregir fallas y atender peticiones y quejas en ${P.correo}.`,
+      `**KUNA Medios:** mantener el servicio disponible y seguro, corregir fallas y atender peticiones y quejas en ${P.correo}.`,
       '**Tú:** dar información verdadera, cuidar tu contraseña y usar el servicio de forma legal.'],
       'Si una falla nuestra te impide usar la app más de 24 horas seguidas, te devolvemos la parte de esos días si nos la pides.'] },
-    { t: '13. Propiedad y responsabilidad', c: ['El programa, la marca, los textos y las animaciones son de Kuerpo o de sus licenciantes. No se pueden copiar ni revender. Cada parte responde por los daños que cause según la ley, y nada de este contrato limita los derechos que tienes como consumidor.'] },
-    { t: '14. Cambios y cesión', c: ['Este contrato solo cambia por acuerdo, salvo los ajustes del punto 7. Kuerpo puede pasarlo a una empresa que continúe el servicio con las mismas condiciones y un aviso de 30 días; si no estás de acuerdo, puedes terminarlo sin costo.'] },
+    { t: '13. Propiedad y responsabilidad', c: ['El programa, la marca, los textos y las animaciones son de KUNA Medios o de sus licenciantes. No se pueden copiar ni revender. Cada parte responde por los daños que cause según la ley, y nada de este contrato limita los derechos que tienes como consumidor.'] },
+    { t: '14. Cambios y cesión', c: ['Este contrato solo cambia por acuerdo, salvo los ajustes del punto 7. KUNA Medios puede pasarlo a una empresa que continúe el servicio con las mismas condiciones y un aviso de 30 días; si no estás de acuerdo, puedes terminarlo sin costo.'] },
     { t: '15. Firma electrónica y avisos', c: [
       'Firmamos por medios electrónicos, según la Ley 527 de 1999 y el Decreto 2364 de 2012. Firmas dentro de tu cuenta, con el correo que confirmaste: escribes tu nombre y documento, aceptas el contrato y repites tu contraseña. Se guardan la fecha, la hora, la dirección de internet, el dispositivo y una huella digital que permite saber si el texto cambió.',
       'La copia en PDF queda para descargar en tu cuenta y se envía a tu correo. Los avisos de este contrato se hacen a ese correo.'] },
@@ -83,7 +86,7 @@ function contrato({ plan, precio, moneda, cupos }) {
 }
 
 const terminos = [
-  { t: '1. Quién presta el servicio', c: [`Kuerpo es un servicio de ${quien}. En este texto, «Kuerpo» es quien presta el servicio y «tú» eres quien crea la cuenta.`] },
+  { t: '1. Quién presta el servicio', c: [`Kuerpo es un producto de ${quien}. En este texto, «nosotros» es KUNA Medios y «tú» eres quien crea la cuenta.`] },
   { t: '2. Qué es Kuerpo', c: ['Una aplicación y una página web con planes de alimentación, ejercicio y hábitos que se arman con tus respuestas, y con herramientas para seguirlos: retos diarios, racha, recetas, rutinas, lista de mercado y progreso. Lo que abre cada plan se ve en la página y en la demo antes de comprar.'] },
   { t: '3. No es un servicio médico', c: ['Kuerpo es acompañamiento educativo. No diagnostica, no prescribe dietas y no reemplaza a un médico, nutricionista o psicólogo. Consulta antes de empezar si tienes una condición de salud, tomas medicamentos o estás en embarazo o lactancia. Si sientes dolor, mareo o malestar, detente. Los resultados dependen de cada persona y no están garantizados.', 'Si tus respuestas muestran un riesgo, podemos pedirte el aval de tu médico o no generar el plan.'] },
   { t: '4. Tu cuenta', c: [['Debes ser mayor de 18 años y dar información verdadera.', 'La creas con el correo de tu compra, o con el que te agregaron a un grupo.', 'Tu contraseña es personal. Si crees que alguien más entró, avísanos.']] },
@@ -91,7 +94,7 @@ const terminos = [
     'Pagas cada mes por medio de Hotmart, que cobra de forma automática al medio de pago que registraste. El total se ve antes de pagar.',
     'Quien paga firma un contrato dentro de su cuenta, con el precio, el cobro y la forma de terminarlo. Si algo es distinto a estos términos, vale el contrato. Puedes leerlo antes de comprar en [el modelo de contrato](contrato.html).',
     'Las personas invitadas a un grupo no pagan ni firman contrato, solo aceptan estos términos.',
-    'Por cada pago se expide una factura electrónica y se envía al correo de la cuenta.',
+    'Por cada pago, KUNA Medios expide una factura electrónica y la envía al correo de la cuenta.',
     `Si un cobro falla, hay ${DIAS.pagar} días para pagar y ${DIAS.gracia} de gracia. Después, y con aviso previo por correo, la cuenta pasa a modo consulta: se ve todo, pero no se registra nada nuevo hasta que se pague.`]] },
   { t: '6. Cancelar, garantía y devoluciones', c: [[
     '**Cancelar:** cuando quieras y sin multa, desde Hotmart o por correo. Conservas el acceso hasta el último día pagado.',
@@ -107,7 +110,7 @@ const terminos = [
 ];
 
 const datos = [
-  { t: '1. Quién responde por tus datos', c: [`${quien}. Presta el servicio Kuerpo y es responsable del tratamiento.`] },
+  { t: '1. Quién responde por tus datos', c: [`${quien}. Es la empresa que presta el servicio Kuerpo y la responsable del tratamiento.`] },
   { t: '2. Qué datos tratamos y para qué', c: [[
     '**Nombre, correo, ciudad y teléfono:** crear tu cuenta, avisarte sobre el servicio y darte soporte.',
     '**Datos de salud y hábitos** (edad, sexo, peso, medidas, respuestas de salud, relación con la comida, sueño, estrés, alimentación y retos cumplidos): saber si el programa es adecuado para ti, armar y ajustar tu plan y mostrarte tu progreso.',

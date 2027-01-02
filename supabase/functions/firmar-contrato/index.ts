@@ -27,6 +27,7 @@ async function firmar(req: Request) {
   if (!user.email_confirmed_at) throw new Aviso('Primero confirma tu correo.');
   const email = user.email.toLowerCase();
 
+  if (!L.P.nit) throw new Aviso('La firma todavía no está disponible.', 503); // faltan los datos legales de la empresa en legal.js
   const b = await req.json().catch(() => ({}));
   const nombre = limpio(b.nombre, 160), tipo = TIPOS[b.tipo_doc] ? b.tipo_doc as string : '', documento = limpio(b.documento, 30);
   if (b.acepta !== true) throw new Aviso('Marca la casilla para aceptar el contrato.');
@@ -61,7 +62,7 @@ async function firmar(req: Request) {
       ['Fecha y hora', new Intl.DateTimeFormat('es-CO', { timeZone: 'America/Bogota', dateStyle: 'long', timeStyle: 'medium' }).format(ahora) + ' (hora de Colombia)'],
       ['Dirección de internet', ip ?? 'no disponible'], ['Dispositivo', dispositivo ?? 'no disponible'], ['Versión del texto', L.VERSION], ['Huella SHA-256 del texto', textoHash]
     ],
-    nota: `La persona inició sesión con su correo confirmado, aceptó el contrato y repitió su contraseña para firmar. Quien presta el servicio, ${L.P.nombre}, lo aceptó al publicarlo en su página y habilitar esta firma.`
+    nota: `La persona inició sesión con su correo confirmado, aceptó el contrato y repitió su contraseña para firmar. ${L.P.nombre}, con ${L.P.rep} como representante legal, lo aceptó al publicarlo en su página y habilitar esta firma.`
   });
   const ruta = `${user.id}/${id}.pdf`;
   const sube = await db.storage.from('contratos').upload(ruta, pdf, { contentType: 'application/pdf' });
