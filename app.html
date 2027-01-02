@@ -118,6 +118,13 @@
 <script src="js/config.js"></script>
 <script>
 // app.html?demo abre la app con datos de ejemplo, sin cuenta y sin tocar la base de datos.
+// Quien llega desde el enlace del perfil de Instagram sin haber entrado antes también ve la demo, no la pantalla de entrada.
+{
+  const q = new URLSearchParams(location.search), deIG = q.get('utm_content') === 'link_in_bio' || /(^|\.)instagram\.com$/.test(document.referrer && new URL(document.referrer).hostname);
+  let entro = false;
+  try { entro = Object.keys(localStorage).some(k => /^sb-.+-auth-token$/.test(k)); } catch { }
+  if (deIG && !q.has('demo') && !entro) { q.set('demo', ''); history.replaceState(null, '', `${location.pathname}?${q}${location.hash}`); }
+}
 if (new URLSearchParams(location.search).has('demo')) Object.assign(window.KUERPO, { DEMO: true, MUESTRA: true, DEMO_KEY: 'kuerpo-muestra' });
 </script>
 <script src="js/api.js"></script>
