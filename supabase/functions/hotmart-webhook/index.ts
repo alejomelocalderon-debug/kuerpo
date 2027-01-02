@@ -10,9 +10,10 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 
 const ACTIVA = ['PURCHASE_APPROVED', 'PURCHASE_COMPLETE', 'SUBSCRIPTION_CHARGE_SUCCESS', 'SWITCH_PLAN', 'SUBSCRIPTION_REACTIVATION'];
-const ATRASADA = ['PURCHASE_DELAYED', 'PURCHASE_EXPIRED', 'PURCHASE_PROTEST'];
+// PURCHASE_CANCELED es un cobro que no pasó; la baja de verdad es SUBSCRIPTION_CANCELLATION.
+const FALLO = ['PURCHASE_DELAYED', 'PURCHASE_EXPIRED', 'PURCHASE_CANCELED'];
+const ATRASADA = [...FALLO, 'PURCHASE_PROTEST'];
 const BAJA: Record<string, string> = {
-  PURCHASE_CANCELED: 'cancelada',
   SUBSCRIPTION_CANCELLATION: 'cancelada',
   PURCHASE_REFUNDED: 'reembolsada',
   PURCHASE_CHARGEBACK: 'reembolsada'
@@ -58,7 +59,11 @@ Deno.serve(async (req) => {
   // la baja de la suscripción vieja no debe cerrar la que está activa.
   const code = d.subscription?.subscriber?.code ?? d.subscriber?.code ?? d.subscription?.subscriber_code;
   const esVieja = nuevo !== 'activa' && antes?.status === 'activa' && !!code && !!antes.subscriber_code && code !== antes.subscriber_code;
-  const status = esVieja ? undefined : nuevo;
+  // Quien nunca ha pagado no recibe acceso por un cobro fallido, y el primer cobro rechazado de otra compra no atrasa la que está al día.
+  const sinPago = nuevo !== 'activa' && !antes;
+  const otraCompra = FALLO.includes(ev) && antes?.status === 'activa' && d.purchase?.recurrence_number === 1;
+  // Las fechas de bloqueo y de cierre las pone la base de datos según el cambio (cambio_de_estado en schema.sql).
+  const status = esVieja || sinPago || otraCompra ? undefined : nuevo;
 
   if (status) {
     const fila: Record<string, unknown> = { email, status, actualizada: new Date().toISOString() };
@@ -67,7 +72,8 @@ Deno.serve(async (req) => {
     if (planNombre) { fila.plan = planId(planNombre); fila.plan_nombre = planNombre; }
     if (d.purchase?.price?.value != null) { fila.precio = d.purchase.price.value; fila.moneda = d.purchase.price.currency_value; }
     if (code) fila.subscriber_code = code;
-    const prox = fecha(d.purchase?.date_next_charge);
+    // En un cobro fallido esa fecha puede ser la del reintento: se conserva la que había.
+    const prox = nuevo === 'atrasada' ? null : fecha(d.purchase?.date_next_charge ?? d.date_next_charge);
     if (prox) fila.proxima_renovacion = prox;
     const { error } = await db.from('subscriptions').upsert(fila);
     if (error) return new Response('error: ' + error.message, { status: 500 });

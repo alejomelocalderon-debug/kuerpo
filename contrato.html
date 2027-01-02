@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/kuerpo-180.png">
+<title>Contrato de suscripción · Kuerpo</title>
+<meta name="description" content="Lee el contrato de Kuerpo antes de comprar: precio, cobro mensual, garantía, cancelación y qué pasa si un pago falla.">
+<link rel="canonical" href="https://alejomelocalderon-debug.github.io/kuerpo/contrato.html">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/blog.css">
+<link rel="stylesheet" href="css/legal.css">
+</head>
+<body>
+<nav class="bnav"><div class="in"><a class="logo" href="index.html"><i></i>KUERPO</a><div class="lk"><a href="index.html#planes">Planes</a><a href="descargar.html">Descargar la app</a></div><a class="btn" href="registro.html#entrar">Iniciar sesión</a></div></nav>
+<header class="cab"><div><h1 id="tit">Contrato de suscripción</h1><p id="bajada">Cargando…</p></div></header>
+<main class="art legal" id="texto"><div id="antes"></div><div id="cuerpo"></div><div id="despues"></div></main>
+<footer class="bfoot"><div class="in"><a class="logo" href="index.html"><i></i>KUERPO</a><span><a href="terminos.html">Términos</a> · <a href="privacidad.html">Datos</a> · <a href="contrato.html">Contrato</a></span><span>info@kunamedios.com · Bogotá, Colombia</span><a class="kuna" href="https://kunamedios.com" target="_blank" rel="noopener"><img src="icons/kuna-simbolo-negativo.png" alt="" width="200" height="181"><span>Producto creado por <b>KUNA Medios</b></span></a></div></footer>
+<script src="js/vendor/supabase-2.121.0.js"></script>
+<script src="js/config.js"></script>
+<script src="js/legal.js"></script>
+<script src="js/api.js"></script>
+<script src="js/niveles.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id), api = window.KAPI, L = window.KLEGAL, N = window.KNIVEL;
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fecha = s => new Date(s.length === 10 ? s + 'T12:00' : s).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
+const DOCS = { terminos: 'Acepto los <a href="terminos.html" target="_blank">términos y condiciones</a> de Kuerpo, producto de KUNA Medios.', datos: 'Autorizo a KUNA Medios a tratar mis datos personales según la <a href="privacidad.html" target="_blank">política de datos</a>.' };
+
+// Sin cuenta: modelo para leer antes de comprar.
+function modelo(sesion) {
+  $('bajada').textContent = 'Este es el modelo para leer antes de comprar. Se firma dentro de tu cuenta, después de pagar.';
+  const pinta = plan => {
+    const p = N.PLANES[plan], cupos = plan === 'empresa' ? 10 : null;
+    $('antes').innerHTML = `<div class="seis" role="group" aria-label="Plan">${Object.entries(N.PLANES).map(([k, x]) => `<button data-p="${k}" aria-pressed="${k === plan}">${x.nombre}</button>`).join('')}</div>${cupos ? `<p class="hint">Ejemplo con ${cupos} cuentas.</p>` : ''}`;
+    $('cuerpo').innerHTML = L.html(L.contrato({ plan, precio: p.precio * (cupos ?? 1), moneda: 'USD', cupos }));
+  };
+  $('antes').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) pinta(b.dataset.p); });
+  const q = new URLSearchParams(location.search).get('plan');
+  pinta(N.PLANES[q] ? q : 'impulso');
+  $('despues').innerHTML = `<p style="margin-top:30px"><a class="btn" href="${sesion ? 'miembros.html#cuenta' : 'index.html#planes'}">${sesion ? 'Ir a mi cuenta' : 'Ver los planes'}</a></p>`;
+}
+
+const seguir = async () => { location.href = (await api.lastIntake()) ? api.casa() : 'encuesta.html'; };
+
+// Versión nueva de los términos o de la política: se acepta antes de seguir.
+function aceptar(faltan, sub) {
+  $('tit').textContent = 'Revisa los cambios'; $('bajada').textContent = 'Actualizamos estos textos. Léelos y acéptalos para seguir usando tu cuenta.';
+  $('cuerpo').innerHTML = `<form class="firma" id="fa" novalidate>${faltan.map(d => `<label class="chk"><input type="checkbox" value="${d}"><span>${DOCS[d]}</span></label>`).join('')}<div class="err" aria-live="polite"></div><button class="btn">Aceptar y seguir</button></form>`;
+  $('fa').addEventListener('submit', async e => {
+    e.preventDefault();
+    const err = e.target.querySelector('.err');
+    if ([...e.target.querySelectorAll('input')].some(x => !x.checked)) return err.textContent = 'Marca las casillas para seguir.';
+    err.textContent = 'Un momento…';
+    try { await api.autorizar(faltan); if (api.porFirmar(sub)) location.reload(); else await seguir(); } catch (x) { err.textContent = 'No se pudo guardar. Intenta de nuevo.'; }
+  });
+}
+
+async function firmado(sub, nuevo) {
+  const c = sub.contrato, primera = !(await api.lastIntake());
+  $('tit').textContent = nuevo ? 'Contrato firmado' : 'Tu contrato';
+  $('bajada').textContent = `${c.numero}, firmado el ${fecha(c.firmado_en)}${c.vigente ? '' : `. Terminó el ${fecha(c.termina_en)}`}.`;
+  const url = await api.pdfContrato(c).catch(() => null);
+  $('antes').innerHTML = $('despues').innerHTML = '';
+  $('cuerpo').innerHTML = `<p>${nuevo ? nuevo.enviado ? 'Te enviamos la copia en PDF a tu correo. También la puedes descargar aquí cuando quieras.' : 'La copia en PDF ya está aquí. También te la enviaremos a tu correo.' : 'Este es el PDF que firmaste, con la constancia de la firma.'}</p>
+    <p style="display:flex;flex-wrap:wrap;gap:10px;margin-top:20px">${primera && c.vigente ? '<a class="btn ln" href="encuesta.html">Empezar mi entrevista</a>' : ''}${url ? `<a class="btn${primera ? ' ghost' : ''}" href="${esc(url)}" target="_blank" rel="noopener">Descargar mi contrato</a>` : ''}<a class="btn ghost" href="miembros.html#cuenta">Estado de cuenta</a></p>`;
+  scrollTo(0, 0);
+}
+
+async function firmar(sub) {
+  const primera = !(await api.lastIntake()), secciones = L.contrato(sub), huella = await L.huella(L.plano(secciones));
+  $('bajada').textContent = `Plan ${L.PLANES[sub.plan].nombre}, ${L.dinero(sub.precio, sub.moneda)} al mes. Léelo con calma y fírmalo al final.${sub.firma_limite ? ` Tienes plazo hasta el ${fecha(sub.firma_limite)}.` : ''}`;
+  $('cuerpo').innerHTML = L.html(secciones);
+  $('despues').innerHTML = `<form class="firma" id="ff" novalidate>
+    <h2>Firma aquí</h2><p class="hint">Tu nombre y documento salen también en tus facturas.</p>
+    <label class="f">Nombre completo o razón social<input name="nombre" autocomplete="name" maxlength="160"></label>
+    <div class="par"><label class="f">Tipo de documento<select name="tipo_doc"><option value="CC">Cédula de ciudadanía</option><option value="CE">Cédula de extranjería</option><option value="NIT">NIT</option><option value="PAS">Pasaporte</option><option value="PPT">Permiso por protección temporal</option><option value="EXT">Documento de otro país</option></select></label>
+    <label class="f">Número<input name="documento" autocomplete="off" maxlength="30"></label></div>
+    <label class="f">Tu contraseña de Kuerpo<input name="clave" type="password" autocomplete="current-password"></label>
+    <label class="chk"><input name="acepta" type="checkbox"><span>Leí el contrato con KUNA Medios, lo acepto y lo firmo electrónicamente.</span></label>
+    <div class="err" aria-live="polite"></div><button class="btn">Firmar contrato</button>${primera && sub.estado === 'normal' ? '<a class="linkbtn" style="display:grid;place-items:center" href="encuesta.html?despues">Firmar después</a>' : ''}</form>`;
+  $('ff').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = e.target, v = Object.fromEntries(new FormData(f)), err = f.querySelector('.err'), b = f.querySelector('button');
+    if (v.nombre.trim().split(/\s+/).length < 2) return err.textContent = 'Escribe tu nombre completo.';
+    if (v.documento.replace(/[^0-9a-z]/gi, '').length < 5) return err.textContent = 'Revisa el número de tu documento.';
+    if (!v.clave) return err.textContent = 'Escribe la contraseña con la que entras a Kuerpo.';
+    if (!f.acepta.checked) return err.textContent = 'Marca la casilla para aceptar el contrato.';
+    err.textContent = ''; b.disabled = true; b.textContent = 'Firmando…';
+    let r;
+    try { r = await api.firmar({ ...v, acepta: true, huella }); }
+    catch (x) { err.textContent = x.message; b.disabled = false; b.textContent = 'Firmar contrato'; return; }
+    try { await firmado(await api.subscription(), r); } catch (x) { location.reload(); }
+  });
+}
+
+(async () => {
+  const ses = await api.session().catch(() => null);
+  if (ses) { const a = document.querySelector('.bnav .btn'); a.textContent = 'Mi cuenta'; a.href = 'miembros.html#cuenta'; }
+  const sub = ses && await api.subscription(), activa = sub && sub.estado !== 'cerrada', faltan = activa ? api.porAceptar(sub) : [];
+  if (faltan.length) return aceptar(faltan, sub);
+  if (activa && api.porFirmar(sub)) {
+    if (L.PLANES[sub.plan] && sub.precio > 0) return firmar(sub);
+    $('bajada').textContent = `Falta el precio de tu plan. Escríbenos a ${L.P.correo} y lo arreglamos.`; return;
+  }
+  if (sub?.contrato) return firmado(sub);
+  if (activa && sub.invitado) { $('bajada').textContent = 'Entraste por el plan de tu grupo: el contrato lo firma quien paga. Tú no tienes que firmar nada.'; $('cuerpo').innerHTML = '<a class="btn" href="miembros.html#cuenta">Ir a mi cuenta</a>'; return; }
+  modelo(!!ses);
+})().catch(x => { $('bajada').textContent = 'No pudimos cargar el contrato. Recarga la página.'; console.error(x); });
+}
+</script>
+</body>
+</html>

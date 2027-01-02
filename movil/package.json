@@ -1,0 +1,14 @@
+{
+  "name": "kuerpo-movil",
+  "private": true,
+  "description": "App de Android de Kuerpo: empaqueta las páginas del sitio con Capacitor. Ver README.md.",
+  "scripts": { "armar": "node armar.mjs && cap sync android" },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/cli": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/share": "^9.0.3"
+  }
+}

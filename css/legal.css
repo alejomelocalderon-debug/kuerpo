@@ -1,0 +1,23 @@
+/* Textos legales, contrato y descarga. Se carga después de app.css y blog.css. */
+.cab{background:var(--dark);color:#fff;padding:44px max(5vw,16px) 38px}
+.cab>div{max-width:760px;margin:0 auto}
+.cab h1{font-size:clamp(38px,6vw,64px);color:var(--lime);text-wrap:balance}
+.cab p{margin:12px 0 0;color:#c7d4cb}
+.art.legal{font-size:16.5px;padding-top:28px}
+@media(min-width:840px){.art.legal{padding-left:0;padding-right:0}}
+.art.legal h2{font:800 21px/1.25 Inter,system-ui,sans-serif;margin:34px 0 8px}
+.art.legal ul,.art.legal ol{padding-left:22px;margin:0 0 12px}
+.art.legal li{margin:0 0 8px}
+.art.legal a:not(.btn){color:inherit;font-weight:600}
+.seis{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+.seis button{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;cursor:pointer}
+.seis button[aria-pressed=true]{background:var(--dark);border-color:var(--dark);color:#fff}
+.firma{display:grid;gap:14px;margin-top:36px;background:var(--bg);border-radius:24px;padding:clamp(18px,4vw,28px)}
+.art.legal .firma h2,.art.legal .bajar h2{font:400 32px/1.05 Anton,Impact,sans-serif;margin:0 0 6px}
+.firma p{margin:0}
+.firma .par{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.bajar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.bajar .card{padding:24px}
+.bajar .btn{width:100%;margin:10px 0 16px}
+@media(max-width:700px){.firma .par,.bajar{grid-template-columns:minmax(0,1fr)}}
+@media print{.bnav,.bfoot,.seis,.firma{display:none}}

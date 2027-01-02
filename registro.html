@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/kuerpo-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Kuerpo">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Kuerpo · Tu cuenta</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
@@ -25,7 +26,8 @@
       <label class="f">Nombre<input id="cNom" autocomplete="name" required></label>
       <label class="f">Correo con el que pagaste o te invitaron<input id="cEm" type="email" autocomplete="email" required></label>
       <label class="f">Crea una contraseña<input id="cPw" type="password" autocomplete="new-password" minlength="8" required></label>
-      <label class="chk"><input type="checkbox" id="cOk">Autorizo a Kuerpo a tratar mis datos, incluidos los de salud, solo para crear y ajustar mi plan, según la Ley 1581 de 2012. Entiendo que Kuerpo es acompañamiento educativo y no reemplaza la atención médica.</label>
+      <label class="chk"><input type="checkbox" id="cTer"><span>Soy mayor de 18 años y acepto los <a href="terminos.html" target="_blank">términos y condiciones</a> de Kuerpo, producto de KUNA Medios. Entiendo que Kuerpo es acompañamiento educativo y no reemplaza la atención médica.</span></label>
+      <label class="chk"><input type="checkbox" id="cDat"><span>Autorizo a KUNA Medios a tratar mis datos personales según la <a href="privacidad.html" target="_blank">política de datos</a>.</span></label>
       <div class="err" id="cErr" aria-live="polite"></div>
       <button class="btn" type="submit">Crear mi cuenta</button>
       <p class="hint">¿Aún no tienes plan? <a href="index.html#planes">Elige tu plan aquí</a>. Solo pueden crear cuenta quienes ya pagaron o fueron invitados a un grupo.</p>
@@ -47,6 +49,7 @@
     </form>
 
     <div id="msg" class="note" hidden></div>
+    <a class="btn ghost" style="margin:0 20px" href="app.html?demo">Ver la demo gratis</a>
     <p class="mini" id="demoNote" hidden>Modo demostración: el sitio aún no está conectado a la base de datos, así que la cuenta se guarda solo en este navegador.</p>
     <a class="kuna" href="https://kunamedios.com" target="_blank" rel="noopener"><picture><source media="(prefers-color-scheme:dark)" srcset="icons/kuna-simbolo-negativo.png"><img src="icons/kuna-simbolo-color.png" alt="" width="200" height="182"></picture><span>Producto creado por <b>KUNA Medios</b></span></a>
   </div>
@@ -72,7 +75,7 @@ const modo = m => {
 $('seg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) modo(b.dataset.m); });
 const aviso = (t, bad) => { const m = $('msg'); m.className = 'note' + (bad ? ' bad' : ''); m.innerHTML = t; m.hidden = false; };
 
-const ir = async () => { const i = await api.lastIntake(); location.href = i ? api.casa() : 'encuesta.html'; };
+const ir = async () => { const i = await api.lastIntake(); location.href = i ? api.casa() : 'encuesta.html'; }; // la entrevista lleva primero al contrato a quien le falta firmar
 
 $('fCrear').addEventListener('submit', async e => {
   e.preventDefault();
@@ -80,14 +83,14 @@ $('fCrear').addEventListener('submit', async e => {
   if (!nom) return err.textContent = 'Escribe tu nombre.';
   if (!okMail(em)) return err.textContent = 'Revisa tu correo.';
   if (pw.length < 8) return err.textContent = 'La contraseña debe tener al menos 8 caracteres.';
-  if (!$('cOk').checked) return err.textContent = 'Necesitamos tu autorización para crear tu plan.';
+  if (!$('cTer').checked || !$('cDat').checked) return err.textContent = 'Marca las dos casillas para crear tu cuenta.';
   err.textContent = 'Un momento…';
   try {
     if (!(await api.canRegister(em))) { err.textContent = ''; return aviso('No encontramos un pago con <b>' + em.replace(/</g,'') + '</b>. Usa el mismo correo de tu compra en Hotmart o el que agregaron al grupo. Si acabas de pagar, espera un par de minutos e inténtalo de nuevo. <a href="index.html#planes">Ver planes</a>', true); }
-    const r = await api.signUp(em, pw, nom);
+    const r = await api.signUp(em, pw, nom, ['terminos', 'datos']);
     err.textContent = '';
     if (r.needsConfirm) { modo('entrar'); $('eEm').value = em; return aviso('Te enviamos un correo para confirmar tu cuenta. Ábrelo, toca el enlace y vuelve aquí para entrar.'); }
-    await api.saveProfile({ nombre: nom, autoriza_datos: true, autoriza_fecha: new Date().toISOString() });
+    await api.saveProfile({ nombre: nom });
     location.href = 'encuesta.html';
   } catch (x) {
     err.textContent = '';

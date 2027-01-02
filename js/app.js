@@ -26,6 +26,7 @@ let dia = { cups: 0, meals: [false, false, false, false], ex: false, hb: false, 
 const copiar = () => CFG.MUESTRA || poner(api.COPIA, { S, pend, cuando: Date.now() });
 let subiendo = false, otra = false, subirT;
 const subir = async () => {
+  if (api.enConsulta(S.sub)) return; // la base de datos no recibe nada hasta que se reactive
   if (subiendo) { otra = true; return; }
   subiendo = true; otra = false;
   let ok = true;
@@ -55,6 +56,19 @@ const guardarDia = () => {
 };
 const guardarPlan = p => { S.plan = pend.plan = p; copiar(); subir(); };
 addEventListener('online', subir);
+
+// ---------- modo consulta: se ve todo, no se registra nada nuevo ----------
+const CONSULTA = {
+  pago: ['Tu cuenta está en modo consulta', 'No hemos recibido el pago de la renovación. Puedes ver tu plan y tu progreso, pero no registrar nada nuevo. Cambia tu tarjeta en Hotmart y la cuenta se abre sola cuando se confirme el pago.', 'miembros.html#cuenta', 'Ver mi estado de cuenta'],
+  contrato: ['Falta firmar tu contrato', 'Puedes ver tu plan y tu progreso. Para volver a registrar, firma el contrato. Toma dos minutos.', 'contrato.html', 'Leer y firmar']
+};
+const avisoConsulta = () => {
+  const [t, p, a, b] = CONSULTA[S.sub.estado];
+  hoja(t, S.sub.invitado ? '<p>Hay algo pendiente con el plan de tu grupo. Puedes ver tu plan y tu progreso, pero no registrar nada nuevo. Avísale a quien lo contrató.</p>' : `<p>${p}</p><a class="btn ancho" href="${a}">${b}</a>`);
+};
+const REGISTRAN = '#heroEj,#aMas,#aMenos,.marca,.check,#mente,[data-calma],[data-ya],#ajuste,#checkin,#fPeso button,#gMas';
+document.addEventListener('click', e => { if (api.enConsulta(S.sub) && e.target.closest(REGISTRAN)) { e.preventDefault(); e.stopPropagation(); avisoConsulta(); } }, true);
+$('consulta').addEventListener('click', avisoConsulta);
 
 // ---------- lo que abre cada plan ----------
 const CANDADO = {
@@ -429,7 +443,7 @@ $('grupo').addEventListener('click', e => {
       b.disabled = true;
       try { await api.grupoAgregar(c); } catch (x) { b.disabled = false; return $('gE').textContent = errG(x); }
       traerGrupo().catch(() => {});
-      const url = location.origin + location.pathname.replace(/[^/]*$/, '') + 'registro.html', text = `Te agregué a mi plan de Kuerpo. Crea tu cuenta con este correo: ${c}`;
+      const url = api.base() + 'registro.html', text = `Te agregué a mi plan de Kuerpo. Crea tu cuenta con este correo: ${c}`;
       hoja('Falta avisarle', `<p>${esc(c)} ya puede crear su cuenta. Mándale el enlace.</p><button class="btn ancho" id="gEnv">Enviar enlace</button>`);
       $('gEnv').addEventListener('click', async () => {
         try { if (navigator.share) await navigator.share({ text, url }); else { await navigator.clipboard.writeText(`${text} ${url}`); toast('Mensaje copiado'); } $('hoja').close(); } catch (x) { if (x.name !== 'AbortError') toast('No se pudo compartir. Intenta de nuevo.'); }
@@ -499,7 +513,7 @@ $('compartir').addEventListener('click', async () => {
   if (!D.racha(S.logs)) return toast('Cumple tu primer día y compártelo.');
   $('compartir').disabled = true;
   try {
-    const url = location.origin + location.pathname.replace(/[^/]*$/, ''), blob = await imagenRacha(), f = new File([blob], 'mi-racha-kuerpo.png', { type: 'image/png' });
+    const url = api.base(), blob = await imagenRacha(), f = new File([blob], 'mi-racha-kuerpo.png', { type: 'image/png' });
     if (navigator.canShare?.({ files: [f] })) await navigator.share({ files: [f], text: `Llevo ${dias(D.racha(S.logs))} de racha con Kuerpo. ${url}` });
     else {
       const u = URL.createObjectURL(blob);
@@ -528,7 +542,7 @@ document.addEventListener('click', e => {
   if (!e.target.closest('[data-abre="perfil"]')) return;
   hoja(S.nombre, CFG.MUESTRA
     ? '<p>Estás viendo la app con datos de ejemplo. Con tu plan, todo se arma con tus respuestas: tu meta, tus gustos, tu horario y el lugar donde entrenas.</p><a class="btn ancho" href="index.html#planes">Quiero mi plan</a>'
-    : `<p>${S.sub?.plan_nombre ? 'Plan ' + esc(S.sub.plan_nombre) + '. ' : ''}${esc(S.plan.identidad)}</p><div class="enl">${S.grupo ? '<a href="#progreso" data-cierra>Mi grupo</a>' : ''}<a href="miembros.html#datos">Mis datos</a><a href="encuesta.html">Rehacer mi entrevista</a><a href="miembros.html#cuenta">Estado de cuenta</a><a href="miembros.html#fact">Facturación</a>${api.instalada() ? '' : '<button id="pInstala">Instalar en mi celular</button>'}<button id="salir">Cerrar sesión</button></div>`);
+    : `<p>${S.sub?.plan_nombre ? 'Plan ' + esc(S.sub.plan_nombre) + '. ' : ''}${esc(S.plan.identidad)}</p><div class="enl">${S.grupo ? '<a href="#progreso" data-cierra>Mi grupo</a>' : ''}<a href="miembros.html#datos">Mis datos</a><a href="encuesta.html">Rehacer mi entrevista</a><a href="miembros.html#cuenta">Estado de cuenta y contrato</a><a href="miembros.html#fact">Facturación</a>${api.instalada() ? '' : '<button id="pInstala">Instalar en mi celular</button>'}<button id="salir">Cerrar sesión</button></div>`);
   $('pInstala')?.addEventListener('click', instalar);
   $('salir')?.addEventListener('click', async () => {
     await subir();
@@ -545,12 +559,21 @@ const traer = async () => {
   if (!ses) return { fuera: 'registro.html#entrar' };
   const desde = api.hoyISO(new Date(Date.now() - 400 * 864e5));
   const [perfil, sub, plan, intake, ultimo, logs, meas] = await Promise.all([api.profile(), api.subscription(), api.plan(), api.intake('inicial'), api.lastIntake(), api.logs(desde), api.measures()]);
-  if (!sub || !['activa', 'atrasada'].includes(sub.status)) return { fuera: 'miembros.html#cuenta' };
+  if (!sub || sub.estado === 'cerrada') return { fuera: 'miembros.html#cuenta' };
   if (!intake || ultimo?.riesgo || !plan) return { fuera: 'encuesta.html' };
+  if (!CFG.MUESTRA && api.porAceptar(sub).length) return { fuera: 'contrato.html' };
   const grupo = N.esGrupo(sub.plan) ? await api.grupo().catch(() => null) : null;
-  return { id: ses.id, grupo, nombre: (perfil?.nombre || ses.email.split('@')[0]).split(' ')[0], sub: { plan: sub.plan, plan_nombre: sub.plan_nombre }, plan: plan.datos, ultimo: { tipo: ultimo.tipo, creada: ultimo.creada }, logs: logs ?? [], meas: (meas ?? []).map(({ dia, peso, cintura }) => ({ dia, peso, cintura })) };
+  return { id: ses.id, grupo, nombre: (perfil?.nombre || ses.email.split('@')[0]).split(' ')[0], sub: { plan: sub.plan, plan_nombre: sub.plan_nombre, estado: sub.estado, invitado: sub.invitado, bloqueo_desde: sub.bloqueo_desde, firma: api.porFirmar(sub) }, plan: plan.datos, ultimo: { tipo: ultimo.tipo, creada: ultimo.creada }, logs: logs ?? [], meas: (meas ?? []).map(({ dia, peso, cintura }) => ({ dia, peso, cintura })) };
 };
 const mezclar = (lista, cambios) => lista.filter(l => !cambios[l.dia]).concat(Object.entries(cambios).map(([d, v]) => ({ dia: d, ...v }))).sort((a, b) => a.dia < b.dia ? -1 : 1);
+
+// Franja de arriba: modo consulta, o el aviso de que un cobro falló y hasta cuándo hay plazo.
+const pintarEstado = () => {
+  const s = S.sub, c = api.enConsulta(s), aviso = !c && !s.invitado && s.bloqueo_desde;
+  $('consulta').hidden = !c; if (c) $('consultaT').textContent = CONSULTA[s.estado][0];
+  $('porPagar').hidden = !aviso; if (aviso) $('porPagarT').textContent = `Tienes hasta el ${fecha(s.bloqueo_desde, { day: 'numeric', month: 'long' })} para cambiar tu tarjeta`;
+  $('porFirmar').hidden = c || !s.firma || !!CFG.MUESTRA;
+};
 
 async function iniciar() {
   if (CFG.MUESTRA) { $('demoBar').hidden = false; await window.KMUESTRA(); }
@@ -585,7 +608,7 @@ async function iniciar() {
   document.querySelectorAll('.av').forEach(a => a.textContent = S.nombre[0].toUpperCase());
   $('checkin').hidden = CFG.MUESTRA || !D.tocaCheckin(S.ultimo, S.plan, hoy);
   pintarHoy(); pintarEntrenar(); pintarComer(); pintarMercado(); pintarProgreso(); pintarGrupo(); pintarCalma(); verAjuste(); verInstala();
-  $('carga').hidden = true; $('app').hidden = false; $('sinRed').hidden = !sinRed;
+  $('carga').hidden = true; $('app').hidden = false; $('sinRed').hidden = !sinRed; pintarEstado();
   ir(location.hash.slice(1) || 'hoy');
   if (!sinRed) { copiar(); if (porSubir()) subir(); }
 }
@@ -621,6 +644,6 @@ document.addEventListener('visibilitychange', () => {
   if ($('player').open) despierto();
   if (porSubir()) subir();
 });
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && !CFG.WEB && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 arrancar();
 }

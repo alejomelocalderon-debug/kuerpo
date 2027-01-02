@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- El mismo trazo de icons/kuerpo-simbolo-tinta.svg, centrado en la zona segura del ícono. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="0.5" android:scaleY="0.5" android:translateX="27.5" android:translateY="30.5">
+        <path android:fillColor="#0E1A14" android:pathData="M8,6 H32 V94 H8 Z" />
+        <path android:fillColor="#FF5226" android:pathData="M37,60 C35,36 64,32 70,0 C95,14 101,35 82,46 C73,51 65,54 52,68 Z" />
+        <path android:fillColor="#0E1A14" android:pathData="M56,72 L69,59 L98,94 H71 Z" />
+    </group>
+</vector>

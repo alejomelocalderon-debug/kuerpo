@@ -1,0 +1,7 @@
+{
+  "appId": "com.kunamedios.kuerpo",
+  "appName": "Kuerpo",
+  "webDir": "www",
+  "backgroundColor": "#e4ff3a",
+  "plugins": { "SystemBars": { "style": "LIGHT" } }
+}
