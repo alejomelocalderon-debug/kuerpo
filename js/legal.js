@@ -5,15 +5,14 @@
 // Formato: { t: título, c: [párrafos; un arreglo es una lista] }, con **negrilla**. Necesita config.js (correo de contacto).
 (() => {
 const VERSION = globalThis.KUERPO.LEGAL;
-const DESDE = '31 de diciembre de 2026';
+const DESDE = '1 de enero de 2027';
 // Quien presta el servicio. Es obligatorio que sea público (Ley 1480 de 2011, art. 50; Decreto 1377 de 2013, art. 13).
-// La empresa es KUNA Medios y Kuerpo es su producto. PENDIENTE: el nombre legal exacto y el NIT. Mientras `nit` esté vacío, nadie puede firmar
-// (lo frena firmar-contrato) y este texto no se publica. Si KUNA Medios resulta ser el nombre comercial de una persona natural, hay que
-// cambiar también `quien`: sin sociedad no hay representante legal, y quien contrata y factura es la persona.
-const P = { nombre: 'KUNA Medios', nit: '', rep: 'Edwin Alejandro Melo Calderón', repDoc: 'C.C. 1.075.669.676', dir: 'Carrera 14A # 27-33, Zipaquirá, Cundinamarca', tel: '322 265 8287', correo: globalThis.KUERPO.CONTACTO };
+// KUNA Medios es el nombre comercial con el que trabaja Edwin Alejandro Melo Calderón, persona natural, con su mismo NIT (la cédula).
+// No hay una sociedad registrada: por eso va su nombre como titular y no dice «representante legal». Si algún día se crea la empresa, cambiar aquí.
+const P = { nombre: 'KUNA Medios', titular: 'Edwin Alejandro Melo Calderón', doc: 'C.C. 1.075.669.676', dir: 'Carrera 14A # 27-33, Zipaquirá, Cundinamarca', tel: '322 265 8287', correo: globalThis.KUERPO.CONTACTO };
 // Días después de un cobro que falló: 5 para pagar y 10 de gracia. La tarea diaria (reporte-diario/avisos.ts) usa los mismos.
 const DIAS = { pagar: 5, gracia: 10, garantia: 7 };
-const quien = `${P.nombre}, con NIT ${P.nit || '[PENDIENTE]'}, domicilio en ${P.dir}, teléfono ${P.tel} y correo ${P.correo}, con ${P.rep} (${P.repDoc}) como representante legal`;
+const quien = `${P.nombre}, nombre comercial de ${P.titular}, con identificación ${P.doc}, domicilio en ${P.dir}, teléfono ${P.tel} y correo ${P.correo}`;
 
 const PLANES = {
   esencial: { nombre: 'Esencial', cuentas: 1, incluye: ['La app con tu plan del mes, en el celular y el computador.', 'Recetas de 4 semanas con tus porciones.', 'Rutina con animación 3D de cada ejercicio.', 'Retos diarios, racha y medallas.', 'Check-in mensual y plan nuevo cada mes.'] },
@@ -34,10 +33,10 @@ function contrato({ plan, precio, moneda, cupos }) {
   const p = PLANES[plan] ?? PLANES.impulso, grupo = p.cuentas > 1, n = plan === 'empresa' ? cupos || p.cuentas : p.cuentas;
   return [
     { t: '1. Las partes', c: [
-      `**Quien presta el servicio:** ${quien}. Es la empresa que desarrolla Kuerpo.`,
+      `**Quien presta el servicio:** ${quien}. Kuerpo es un producto creado por KUNA Medios.`,
       '**Tú:** la persona identificada en la constancia de firma, mayor de edad. Si firmas por una empresa, declaras que puedes obligarla.'] },
     { t: '2. Qué contratas', c: [
-      'El uso de Kuerpo, un producto de KUNA Medios: una aplicación y una página web con planes de alimentación, ejercicio y hábitos. Es una suscripción: la usas mientras el contrato esté vigente, y no compras el programa ni un archivo.',
+      'El uso de Kuerpo, una aplicación y una página web con planes de alimentación, ejercicio y hábitos. Es una suscripción: la usas mientras el contrato esté vigente, y no compras el programa ni un archivo.',
       `Tu plan es **${p.nombre}**. Hoy incluye:`, p.incluye,
       'Si quitamos una función importante de tu plan, te avisamos 30 días antes y puedes terminar sin costo.'] },
     { t: '3. Precio', c: [
@@ -46,7 +45,7 @@ function contrato({ plan, precio, moneda, cupos }) {
     { t: '4. Duración', c: ['Empieza el día de la firma y es **mes a mes**: se renueva cada mes mientras ninguna de las partes lo termine. No hay permanencia ni multa.'] },
     { t: '5. Cobro y factura', c: [
       'Hotmart cobra cada mes por adelantado, de forma automática, al medio de pago que registraste al comprar. Hotmart procesa el pago; KUNA Medios no recibe ni guarda los datos de tu tarjeta.',
-      `Por cada pago, ${P.nombre} expide una factura electrónica con tu nombre y documento, y la envía al correo de tu cuenta.`] },
+      `Por cada pago, ${P.nombre} expide una factura electrónica con tu nombre y documento, y la envía al correo de tu cuenta. En la factura aparece el nombre de su titular, ${P.titular}.`] },
     { t: '6. Si un cobro falla', c: [
       `Hotmart te avisa y puede volver a intentar el cobro. Tienes **${DIAS.pagar} días** calendario para pagar o cambiar tu tarjeta, y **${DIAS.gracia} días más** de gracia.`,
       `Si pasan esos ${DIAS.pagar + DIAS.gracia} días y no se ha pagado, tu cuenta pasa a **modo consulta**: puedes ver tu plan, tus recetas y tu progreso, pero no registrar nada nuevo${grupo ? '. Lo mismo pasa con las cuentas de tu grupo' : ''}.`,
@@ -110,7 +109,7 @@ const terminos = [
 ];
 
 const datos = [
-  { t: '1. Quién responde por tus datos', c: [`${quien}. Es la empresa que presta el servicio Kuerpo y la responsable del tratamiento.`] },
+  { t: '1. Quién responde por tus datos', c: [`${quien}. KUNA Medios presta el servicio Kuerpo y es responsable del tratamiento.`] },
   { t: '2. Qué datos tratamos y para qué', c: [[
     '**Nombre, correo, ciudad y teléfono:** crear tu cuenta, avisarte sobre el servicio y darte soporte.',
     '**Datos de salud y hábitos** (edad, sexo, peso, medidas, respuestas de salud, relación con la comida, sueño, estrés, alimentación y retos cumplidos): saber si el programa es adecuado para ti, armar y ajustar tu plan y mostrarte tu progreso.',
